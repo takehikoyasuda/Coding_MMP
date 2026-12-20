@@ -5882,6 +5882,34 @@ Node
       @TT "relativeModelData"@, which is false here and true for a divisorial
       step onto a $\mathbb{Q}$-Gorenstein target.
 
+      None of this uses that the input is toric.  Let the multiplicative group
+      act on $\mathbb{A}^5$, with coordinates $x_1, x_2, y_1, y_2, t$, by the
+      weights $(1,1,-1,-2,0)$, and let $V$ be the invariant hypersurface
+      $x_1y_1 = x_2^2y_2 + t^2$.  $\operatorname{Proj}$ of the part of $k[V]$
+      of nonpositive weight is a threefold over $\operatorname{Spec}$ of the
+      invariants, and it is the flipping side of a flip whose other side is
+      $\operatorname{Proj}$ of the part of nonnegative weight.  It has one
+      singular point, $\{x_1y_1 = x_2^2 + t^2\}/\mu_2$: a terminal point of
+      index 2 that is not a quotient singularity, so the threefold is not
+      toric.  With $t$ in place of $t^2$ it would be the $Y$ above.  The
+      presentation is again a second Veronese, with the five generators of the
+      invariants in degree zero and $y_2$, $y_1^2$ in degree one.
+    Example
+      hypersurfaceCone = QQ[x1,x2,y1,y2,t]/(x1*y1 - x2^2*y2 - t^2);
+      quotientAmbient = QQ[p_1 .. p_5, q_1, q_2, Degrees => {0,0,0,0,0,1,1}];
+      nonToricY = quotientAmbient/ker map(hypersurfaceCone, quotientAmbient,
+          {x2*y1, x1^2*y2, x1*x2*y2, x2^2*y2, t, y2, y1^2});
+      (canonicalIndexData nonToricY)#"index"
+      nonToricProgram = threefoldMMPData(nonToricY,2);
+      nonToricProgram#"terminationType"
+      apply(nonToricProgram#"steps", record -> record#"stepType")
+      flatten degrees nonToricProgram#"finalRing"
+      (canonicalIndexData nonToricProgram#"finalRing")#"index"
+    Text
+      The ring returned is the other quotient, generated over the invariants by
+      $x_1$ and $x_2$; {\tt tests/nontoric-relative-mmp.m2} checks that against
+      a ring built separately, here and in canonical index three.
+
       Programs over an affine base can be longer.  Take the toric surface
       $S_3$ obtained from $\mathbb{A}^2$ by blowing up the origin and then a
       torus-fixed point of each successive exceptional curve, and let
@@ -5947,11 +5975,13 @@ Node
       the paper's statements need has been audited in a working note kept with
       the paper's sources, which are not public.  The worked examples
       are {\tt examples/07-affine-base-flip.m2},
-      {\tt examples/08-three-step-program.m2} and
-      {\tt examples/09-three-step-flip.m2}, and the regressions are
+      {\tt examples/08-three-step-program.m2},
+      {\tt examples/09-three-step-flip.m2} and
+      {\tt examples/10-nontoric-flips.m2}, and the regressions are
       {\tt tests/relative-affine-flip-mmp.m2},
-      {\tt tests/three-step-relative-mmp.m2} and
-      {\tt tests/three-step-flip-mmp.m2}.
+      {\tt tests/three-step-relative-mmp.m2},
+      {\tt tests/three-step-flip-mmp.m2} and
+      {\tt tests/nontoric-relative-mmp.m2}.
   SeeAlso
     threefoldMMPData
     canonicalContractionData

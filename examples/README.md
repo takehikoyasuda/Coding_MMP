@@ -15,6 +15,7 @@ Macaulay2 sessions and published at
 | `07-affine-base-flip.m2` | over an affine base: `threefoldMMPData` finds the flipping contraction itself and returns the flip; also a divisorial step, an index-three flip, and a two-step program through an intermediate target |
 | `08-three-step-program.m2` | `S3 x A^1` over `A^3`: a program three steps long, three divisorial contractions in a row, with both intermediate models checked against ground truth |
 | `09-three-step-flip.m2` | over example 7's non-Q-Gorenstein affine base: three steps ending in a flip -- two divisorial contractions, then the flip that was K-trivial until they happened |
+| `10-nontoric-flips.m2` | not toric: two flips of `G_m`-quotients of a hypersurface in `A^5`, through a `cA/2` and a `cA/3` point, each checked against an independently built flip; and the blow-up of `xy = z^2 + w^3`, whose quadric cone contracts divisorially |
 
 ## Scope
 
@@ -26,7 +27,9 @@ are graphs of morphisms.  Example 7 keeps the single grading and drops
 relative setting, and it is where the standard three-fold flips live without
 being compactified first.  Examples 8 and 9 stay there and make the program longer: three steps,
 so that one of them starts from a ring an earlier step built and hands another
-on, and in Example 9 the last of the three is a flip.  The package's
+on, and in Example 9 the last of the three is a flip.  Example 10 stays there
+too and leaves the toric world: every variety in Examples 6 to 9 is toric, and
+its three are not.  The package's
 multigraded entry points, which take a multigraded
 variety directly, are a separate extension beyond the paper (see
 `docs/PAPER-SYNC.md`), and this page does not use them.
@@ -41,7 +44,7 @@ the published page is transcribed by hand, so it cannot quote output Macaulay2
 no longer produces.
 
 ```sh
-make examples        # re-run all nine and rewrite every .out and .time
+make examples        # re-run all ten and rewrite every .out and .time
 make examples-page   # build ./preview/examples.html and look at it
 make site            # the whole published site, manual included, into ./site
 ```
@@ -103,7 +106,9 @@ codimension.
 
 The examples cover the same ground as `tests/nefness.m2`,
 `tests/contraction.m2`, and `tests/relative-model.m2`, which assert the values
-shown here and run in `make test-core`.
+shown here and run in `make test-core`.  Example 10 has
+`tests/nontoric-relative-mmp.m2`, which also asserts what its session leaves to
+the prose: the intersection numbers of `K` with the two curves of each flip.
 
 CI re-runs `examples/run.sh` on every push before it rebuilds the page, so the
 published page always shows what the current sources produce.  The committed

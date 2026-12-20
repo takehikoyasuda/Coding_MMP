@@ -34,7 +34,7 @@
           "style", "textarea", "pre", "code", "option" ];
       document.addEventListener("DOMContentLoaded", function() {
         renderMathInElement(document.body, { delimiters: delimiters, macros: macros, ignoredTags: ignoredTags, trust: true });
-        // One control for all seven sessions, and a hash pointing into a folded
+        // One control for every session, and a hash pointing into a folded
         // one opens it -- otherwise following a link to a session would land
         // on a closed box.
         var sessions = document.querySelectorAll("details.session");
@@ -115,7 +115,7 @@
   <body>
 <h1>Worked examples</h1>
 
-<p class="lead">Nine worked examples that these packages compute, each with
+<p class="lead">Ten worked examples that these packages compute, each with
 the Macaulay2 session that computes it.</p>
 
 <p>Every example has two parts.  First a short explanation of the mathematics.
@@ -129,7 +129,7 @@ their proofs are in the paper
 <p><button type="button" id="foldall" data-open="no">Expand every Macaulay2 session</button></p>
 
 <p>In Examples 1 to 6, $X$ is a normal projective threefold and $R$ is its
-homogeneous coordinate ring.  Examples 7 to 9 relax that: some of the variables
+homogeneous coordinate ring.  Examples 7 to 10 relax that: some of the variables
 are given degree zero, their coordinates land in $R_0$, and $X = \Proj R$ is
 then projective over the affine $\Spec R_0$ rather than over a point.  In all
 of them $K_X$ is the canonical divisor and $H$ is an ample Cartier divisor,
@@ -142,15 +142,15 @@ not check it.</p>
 
 <p>In the paper, $X = \Proj R$ is monograded with $R_0 = k$.  A bigraded ring
 appears only as the graph of a morphism, which is how the Stein factorization
-is computed.  Examples 1 to 6 stay inside that setting.  Examples 7 to 9 keep
+is computed.  Examples 1 to 6 stay inside that setting.  Examples 7 to 10 keep
 the single grading but drop $R_0 = k$, which is the relative setting; the
 package also has entry points that take a multigraded variety directly, and
 those go beyond the paper too, but this page does not use them.</p>
 
 <p><b>Which examples run the whole minimal model program, and which run one stage
 of it.</b>
-This matters because they are given different things.  Examples 1, 2, 7, 8 and
-9 run the minimal model program (MMP) itself: the input is the homogeneous coordinate ring of $X$ and
+This matters because they are given different things.  Examples 1, 2, 7, 8, 9
+and 10 run the minimal model program (MMP) itself: the input is the homogeneous coordinate ring of $X$ and
 nothing else, and the driver finds every step itself.  The others exercise a
 single stage, and each stage takes what that stage takes &mdash; the nef
 threshold and the contraction again take a ring (Example 3), the Stein
@@ -177,6 +177,12 @@ says where the join is.</p>
     </ul></li>
   <li><a href="#three-step">8. An MMP three steps long</a></li>
   <li><a href="#flip-program">9. Three steps ending in a flip</a></li>
+  <li><a href="#nontoric">10. Three MMPs that are not toric</a>
+    <ul class="toc">
+      <li><a href="#nontoric-1">10.1 A flip through a point that is not a quotient singularity</a></li>
+      <li><a href="#nontoric-2">10.2 The same in canonical index three</a></li>
+      <li><a href="#nontoric-3">10.3 A divisorial contraction of a quadric cone</a></li>
+    </ul></li>
   <li><a href="#cost">Cost</a> &middot; <a href="#reproducing">How to repeat these runs</a> &middot; <a href="#scope">What is not here</a></li>
 </ul>
 
@@ -529,6 +535,98 @@ ground truth by a degree-preserving relabelling, and the last two are Example
 
 @@session 09-three-step-flip | (canonicalIndexData X)#"index" ; (canonicalNefData(X, 1))#"nef" ; mmp#"terminationType" ; mmp#"numberOfSteps" ; contraction#"threshold" ; contraction#"contractionType" ; contraction#"steinFactorizationType" ; flipContraction#"steinFactorizationType" ; (canonicalIndexData flippingSource)#"index" ; (canonicalIndexData finalRing)#"index" ; (canonicalNefData(finalRing, 1))#"nef" ; (mmp#"finalNefData")#"witnessType" ; sameRing(mmp#"steps"#0#"nextRing", groundTruthX1) ; sameRing(mmp#"steps"#1#"nextRing", groundTruthY) ; sameRing(finalRing, groundTruthZ)@@
 
+<h2 id="nontoric">10. Three MMPs that are not toric</h2>
+
+<p>Every MMP above that runs over an affine base starts from a toric variety.
+The package does not use that.  Here it is given three threefolds that are not
+toric: two quotients of a hypersurface by the multiplicative group
+$\mathbb{G}_m$, and the blow-up of a hypersurface singularity.  The input is
+again the homogeneous coordinate ring and nothing else.</p>
+
+<h3 id="nontoric-1">10.1 A flip through a point that is not a quotient singularity</h3>
+
+<p>Let $\mathbb{G}_m$ act on $\AA^5$, with coordinates $x_1, x_2, y_1, y_2, t$,
+by the weights $(1,1,-1,-2,0)$, and let $V$ be the invariant hypersurface</p>
+
+<p>$$x_1 y_1 = x_2^2\, y_2 + t^2 .$$</p>
+
+<p>Its coordinate ring $A = \bigoplus_n A_n$ is graded by weight, and the two
+quotients</p>
+
+<p>$$Y = \Proj \bigoplus_{n \ge 0} A_{-n}, \qquad
+Z = \Proj \bigoplus_{n \ge 0} A_{n}$$</p>
+
+<p>are projective over $\Spec A_0$.  The loci removed to form them,
+$\{y_1 = y_2 = 0\}$ and $\{x_1 = x_2 = 0\}$, meet $V$ in two planes, of
+codimension two.  So $Y$ and $Z$ agree outside one curve each, and both curves
+go to the origin of $\Spec A_0$.  The canonical class is $\OO(-1)$ on $Y$ and
+$\OO(1)$ on $Z$, so $K \cdot C$ is $-\tfrac12$ on the first curve and $+1$ on
+the second: $Y \to \Spec A_0$ is a flipping contraction and $Z$ is its flip.</p>
+
+<p>$$Y \;\dashrightarrow\; Z, \qquad
+Y \;\longrightarrow\; \Spec A_0 \;\longleftarrow\; Z .$$</p>
+
+<p>$V$ is singular along the $y_2$-axis.  $Z$ removes the axis and is smooth.
+$Y$ keeps it as one point, where the stabilizer is $\mu_2$, and on the slice
+$y_2 = 1$ that point is</p>
+
+<p>$$\{\, x_1 y_1 = x_2^2 + t^2 \,\} \,/\, \mu_2 ,
+\qquad \text{weights } (1,1,1,0) \text{ on } (x_1,y_1,x_2,t),$$</p>
+
+<p>a terminal point of type $cA/2$, of index $2$.  With $t$ in place of $t^2$
+the equation would eliminate $t$: $V$ would be $\AA^4$, the point would be
+$\tfrac12(1,1,1)$, and the flip would be the one of 7.1.  With $t^2$ the point
+is not a quotient singularity, because its index-one cover is the ordinary
+double point, and $Y$ is not toric: a terminal toric threefold point is a
+cyclic quotient or the ordinary double point, and this one is neither.</p>
+
+<p>The session presents $Y$ by the second Veronese of its ring, generated over
+$A_0$ by $y_2$ and $y_1^2$, for the reason given in 7.1.  It finds one singular
+point on $Y$, canonical index $2$, the threshold $\tfrac12$, and a small
+contraction whose exceptional locus is the fibre over the origin; the MMP is one
+flipping step.  The output has canonical index $1$, $K$ nef and no singular
+point.  And it is $Z$: the ring generated over $A_0$ by $x_1$ and $x_2$, built
+separately, becomes the output ring when its two degree-one variables are
+relabelled, with the coordinates of the base left where they are.</p>
+
+<h3 id="nontoric-2">10.2 The same in canonical index three</h3>
+
+<p>Weights $(1,1,-1,-3,0)$ and the hypersurface
+$x_1 y_1 = x_2^3\, y_2 + t^2$.  With $t$ in place of $t^2$ this would be the
+flip of 7.3.  $Y'$ has one singular point,
+$\{x_1 y_1 = x_2^3 + t^2\}/\mu_3$ of type $cA/3$; its canonical index is $3$
+and its threshold $\tfrac23$.</p>
+
+<p>$$Y' \;\dashrightarrow\; Z' .$$</p>
+
+<p>Here $K$ is $\OO(-2)$ on $Y'$ and $\OO(2)$ on $Z'$, and the relative
+canonical model comes polarized by $K$.  So the ring to compare the output with
+is generated over $A_0$ by $x_1^2,\, x_1 x_2,\, x_2^2$, not by $x_1, x_2$: the
+same scheme, in its second Veronese.</p>
+
+<h3 id="nontoric-3">10.3 A divisorial contraction of a quadric cone</h3>
+
+<p>$X_0 = \{xy = z^2 + w^3\} \subset \AA^4$ has one singular point, the origin,
+and its blow-up there is smooth.  The exceptional divisor $E$ is the quadric
+cone $\{xy = z^2\} \subset \PP^3$, with $K = E$ and $\OO(1) = -E$, so
+$K + tH = (1-t)E$ and the threshold is $1$; at the threshold $E$ contracts to
+the point.</p>
+
+<p>$$\mathrm{Bl}_0(X_0) \;\longrightarrow\; X_0 .$$</p>
+
+<p>This is the contraction of type E4 in Mori's list of the extremal
+contractions of a smooth threefold.  $X_0$ is Gorenstein and terminal, so it is
+its own relative canonical model: the step is divisorial, and the MMP stops on
+$X_0$, a minimal model with a singular point.  $X_0$ is not toric either,
+since a Gorenstein terminal toric threefold point is smooth or the ordinary
+double point.</p>
+
+<p>The regression <code>tests/nontoric-relative-mmp.m2</code> asserts all of
+these values, the intersection numbers included, and runs the first flip once
+more with $t^3$ in place of $t^2$.</p>
+
+@@session 10-nontoric-flips | (canonicalIndexData Y)#"index" ; (canonicalNefData(Y, 2))#"nef" ; mmp#"terminationType" ; apply(mmp#"steps", r -> r#"stepType") ; (mmp#"steps"#0#"contractionSmallnessData")#"exceptionalDimension" ; (canonicalIndexData Z)#"index" ; (canonicalNefData(Z, 1))#"nef" ; singularPoints Z == 1 ; sameOverBase(Z, groundTruthZ) ; (canonicalIndexData Y3)#"index" ; apply(mmp3#"steps", r -> r#"stepType") ; sameOverBase(Z3, groundTruthZ3) ; apply(blowupMMP#"steps", r -> r#"stepType") ; blowupMMP#"terminationType"@@
+
 <h2 id="cost">Cost</h2>
 
 <p>Wall time of each session, from start to end.  This includes the time
@@ -546,9 +644,10 @@ run that built this page.</p>
   <tr><td>7. Four MMPs over an affine base</td><td><code>07-affine-base-flip.m2</code></td><td class="n">@@seconds 07-affine-base-flip@@ s</td></tr>
   <tr><td>8. A three-step MMP</td><td><code>08-three-step-program.m2</code></td><td class="n">@@seconds 08-three-step-program@@ s</td></tr>
   <tr><td>9. Three steps ending in a flip</td><td><code>09-three-step-flip.m2</code></td><td class="n">@@seconds 09-three-step-flip@@ s</td></tr>
+  <tr><td>10. Three MMPs that are not toric</td><td><code>10-nontoric-flips.m2</code></td><td class="n">@@seconds 10-nontoric-flips@@ s</td></tr>
 </table>
 
-<p>Eight of the nine run in seconds; the ninth takes under two minutes, nearly
+<p>Nine of the ten run in seconds; Example 9 takes under two minutes, nearly
 all of it the first step's nef-threshold search and the contraction after it.
 They cover the same ground as <code>make test-core</code>.  Every push re-runs them
 and rebuilds this page, so a session that stops working stops the page from
@@ -556,11 +655,11 @@ being published.</p>
 
 <h2 id="reproducing">How to repeat these runs</h2>
 
-<p>You need Macaulay2 1.26.06 and a checkout with its submodules.</p>
+<p>You need Macaulay2 1.26.06 or 1.26.11 and a checkout with its submodules.</p>
 
 <pre class="m2">git clone --recurse-submodules https://github.com/takehikoyasuda/Coding_MMP
 cd Coding_MMP
-examples/run.sh                                   # all nine
+examples/run.sh                                   # all ten
 examples/run.sh examples/01-projective-space.m2   # or one of them</pre>
 
 <p>Each run rewrites the <code>.out</code> transcript and the <code>.time</code>
@@ -569,7 +668,7 @@ quote output that Macaulay2 no longer prints.</p>
 
 <h2 id="scope">What is not here</h2>
 
-<p>These nine examples finish.  Some other inputs do not.  Those cases were
+<p>These ten examples finish.  Some other inputs do not.  Those cases were
 measured rather than guessed, and the measurements are in
 <a href="https://github.com/takehikoyasuda/Coding_MMP/blob/main/research-log/README.md"><code>research-log/</code></a>.
 What the implementation is tested and trusted to do is listed in

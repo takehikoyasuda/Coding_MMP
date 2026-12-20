@@ -148,3 +148,14 @@ what the code needs.
    can be locally free on the punctured cone without being invertible on `X`,
    and the test over-reports.  A Veronese presentation avoids it; see
    `examples/07-affine-base-flip.m2`.
+10. **Checked on inputs that are not toric, with one fix.**  Every regression
+    of items 1 to 9 runs on a toric variety.  The same driver carries out a
+    family of flips that are `G_m`-quotients of a hypersurface in `A^5` --
+    weights `(1,1,-1,-b,0)` and `x1*y1 = x2^b*y2 + t^k`, whose flipping side has
+    a `cA/b` point that for `k >= 2` is not a quotient singularity -- and the
+    divisorial contraction of the quadric cone over `xy = z^2 + w^3`, with each
+    output certified against a model built independently
+    (`tests/nontoric-relative-mmp.m2`, `examples/10-nontoric-flips.m2`).  The
+    one change they needed: the relative canonical model could come back with a
+    redundant degree-one generator, since `trim` is not minimal over the
+    ungraded coordinate ring of the base, and that generator is now dropped.
