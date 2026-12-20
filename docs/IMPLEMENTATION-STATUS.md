@@ -326,5 +326,14 @@ make test-upstreams
 The integration-layer suite is `make test-core`; `make test` runs it together
 with both upstream suites.
 
+Since 2026-12-20 the `Tests` workflow runs both in CI on every push, to any
+branch, and builds the manual and the worked examples as well.  CI does not pin
+Macaulay2: it installs what the Ubuntu PPA ships, which was 1.26.06 until
+November 2026 and is 1.26.11 at that date.  On 1.26.11 the upstream suites,
+all sixteen files of `make test-core`, the manual, and the nine worked examples
+pass, with the same `OK` lines as on 1.26.06.  The example transcripts differ
+in two lines, and only in how a ring is displayed: 1.26.11 prints a two-element
+range of indexed variables as `z_1, z_2` where 1.26.06 printed `z_1..z_2`.
+
 The assumptions and justification for automatic contraction-smallness
 classification are recorded in [SMALLNESS-CRITERION.md](SMALLNESS-CRITERION.md).

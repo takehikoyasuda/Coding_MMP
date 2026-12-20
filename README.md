@@ -55,7 +55,9 @@ For an existing checkout:
 git submodule update --init --recursive
 ```
 
-The current development environment uses Macaulay2 1.26.06.
+Development is on Macaulay2 1.26.06.  CI installs whatever the Macaulay2
+Ubuntu PPA currently ships -- 1.26.11 as of 2026-12-20 -- and the regression
+suites, the manual, and the worked examples all pass there too.
 
 ## Repository layout
 
@@ -229,7 +231,10 @@ otherwise become browsable online.
 
 Regression tests in `tests/` are run with `make test-core`; a separate slow
 capstone test (a two-step MMP computed end to end, `~15` minutes of cpu time)
-is run on demand with `make test-slow`.
+is run on demand with `make test-slow`.  The `Tests` workflow runs
+`make test-core` and `make test-upstreams` on every push, to any branch, and
+builds the manual and the worked examples without publishing them; only a
+push to `main` redeploys the site.  The slow test is not run in CI.
 
 ## Use of AI
 
