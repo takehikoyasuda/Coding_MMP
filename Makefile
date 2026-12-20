@@ -63,29 +63,33 @@ install:
 
 test: test-core test-upstreams
 
-test-core:
-	M2 --no-readline --stop -q tests/nefness.m2
-	M2 --no-readline --stop -q tests/contraction.m2
-	M2 --no-readline --stop -q tests/relative-model.m2
-	M2 --no-readline --stop -q tests/multigraded-nefness.m2
-	M2 --no-readline --stop -q tests/multigraded-skew-cartier.m2
-	M2 --no-readline --stop -q tests/multigraded-section-representatives.m2
-	M2 --no-readline --stop -q tests/bpf-class-degree-fastpath.m2
-	M2 --no-readline --stop -q tests/canonical-seed-bpf-fastpath.m2
-	M2 --no-readline --stop -q tests/noether-canonical-ideal.m2
-	M2 --no-readline --stop -q tests/cartier-index-fastpath.m2
-	M2 --no-readline --stop -q tests/threshold-cost-aware-search.m2
-	M2 --no-readline --stop -q tests/multigraded-mmp-driver.m2
-	M2 --no-readline --stop -q tests/negative-curve-witness-multigraded.m2
-	M2 --no-readline --stop -q tests/relative-affine-flip-mmp.m2
-	M2 --no-readline --stop -q tests/three-step-relative-mmp.m2
-	M2 --no-readline --stop -q tests/three-step-flip-mmp.m2
+# The integration-layer regressions, in the order they run.  Each one is its
+# own target, so `make -k test-core` runs all of them and reports every failure
+# instead of stopping at the first, which is what CI does; plain
+# `make test-core` still stops at the first.
+#
+# Standard input is closed on purpose.  Macaulay2 given a script file drops
+# into its prompt once the file is loaded and waits there for end of file, so
+# with a terminal or an open pipe on standard input a test that has passed
+# looks exactly like one that hangs.
+CORE_TESTS := nefness contraction relative-model multigraded-nefness \
+	multigraded-skew-cartier multigraded-section-representatives \
+	bpf-class-degree-fastpath canonical-seed-bpf-fastpath \
+	noether-canonical-ideal cartier-index-fastpath \
+	threshold-cost-aware-search multigraded-mmp-driver \
+	negative-curve-witness-multigraded relative-affine-flip-mmp \
+	three-step-relative-mmp three-step-flip-mmp
+
+test-core: $(CORE_TESTS:%=test-core-%)
+
+test-core-%:
+	M2 --no-readline --stop -q tests/$*.m2 < /dev/null
 
 # Not part of test-core: dominated by mmpStepRecordData's
 # contractionSmallnessData call, which takes on the order of 15 minutes of
 # cpu time (see tests/bl-p-p3-two-step-mmp.m2's header comment).
 test-slow:
-	M2 --no-readline --stop -q tests/bl-p-p3-two-step-mmp.m2
+	M2 --no-readline --stop -q tests/bl-p-p3-two-step-mmp.m2 < /dev/null
 
 test-upstreams:
 	./scripts/test-upstreams.sh
