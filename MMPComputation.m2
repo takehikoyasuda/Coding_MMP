@@ -493,10 +493,12 @@ affineBaseIrrelevantIdealInternal = R -> (
     answer
     )
 
--- Section 9.1 of references/AlgoMMP/RELATIVE-SETTING-AUDIT.md.  Classically
--- B = R_+ is the homogeneous maximal ideal, so ht(B) = dim R >= 2 and V(B)
--- carries no divisor: every height-one prime of R is a divisor on X = Proj R
--- and there is nothing to normalize.  Over an affine base
+-- Section 9.1 of RELATIVE-SETTING-AUDIT.md, a working note kept with the
+-- paper's sources (a private repository; docs/IMPLEMENTATION-STATUS.md says
+-- what the code needed from it).  Classically B = R_+ is the homogeneous
+-- maximal ideal, so ht(B) = dim R >= 2 and V(B) carries no divisor: every
+-- height-one prime of R is a divisor on X = Proj R and there is nothing to
+-- normalize.  Over an affine base
 --
 --     ht(B) = (generic fibre dimension of X -> Spec R_0) + 1,
 --
@@ -1115,8 +1117,8 @@ mmpGradedCanonicalDivisorInternal = R -> (
 -- O_X(K) = omega will do, so reusing one across calls is sound.
 -- Over an affine base whose irrelevant ideal has height one the divisor
 -- canonicalDivisor returns is a divisor of Spec R and may carry a component
--- supported inside V(B), which is not on X (section 9.1 of
--- references/AlgoMMP/RELATIVE-SETTING-AUDIT.md).  Normalize once here, at the
+-- supported inside V(B), which is not on X (section 9.1 of the paper
+-- sources' RELATIVE-SETTING-AUDIT.md).  Normalize once here, at the
 -- source, rather than at each of the many places K is later combined with H:
 -- dropping ghost components is additive, so a normalized K and a normalized H
 -- make every m*K + n*H the caller forms normalized too.
@@ -3376,7 +3378,7 @@ contractionGraphSmallnessInternal = (P,J,ns,sourceDimension) -> (
 -- The rank is not computed from the module.  Over an affine base no heft vector
 -- exists -- a degree-zero variable cannot be given positive weight -- so
 -- Macaulay2's rank, prune and hilbertFunction all fail on such a module (see
--- section 10 of references/AlgoMMP/RELATIVE-SETTING-AUDIT.md).  dim R - dim R_0
+-- section 10 of the paper sources' RELATIVE-SETTING-AUDIT.md).  dim R - dim R_0
 -- is the same number and needs neither.
 affineContractionSmallnessInternal = R -> (
     R0 := affineBaseRingInternal R;
@@ -5883,8 +5885,8 @@ Node
 
       What the implementation needed, item by item, is in
       {\tt docs/IMPLEMENTATION-STATUS.md} under "The relative setting"; what
-      the paper's statements need is audited in
-      {\tt references/AlgoMMP/RELATIVE-SETTING-AUDIT.md}.  The worked examples
+      the paper's statements need has been audited in a working note kept with
+      the paper's sources, which are not public.  The worked examples
       are {\tt examples/07-affine-base-flip.m2},
       {\tt examples/08-three-step-program.m2} and
       {\tt examples/09-three-step-flip.m2}, and the regressions are

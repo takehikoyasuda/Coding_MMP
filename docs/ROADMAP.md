@@ -88,8 +88,9 @@ point.  Giving some ambient variables degree zero puts their coordinates in
 standard three-fold flips live without being compactified first, and it removes
 both of the walls the compact search ran into: no compactification has to be
 found, and no Segre flattening is needed to raise the dimension.
-`references/AlgoMMP/RELATIVE-SETTING-AUDIT.md` audits what the paper's
-statements need there; this milestone is what the code needs.
+`RELATIVE-SETTING-AUDIT.md`, a working note kept with the paper's sources and
+not public, audits what the paper's statements need there; this milestone is
+what the code needs.
 
 1. **Implemented:** decide canonical nefness over an affine base.  A
    degree-zero variable is a coordinate on the base, not a malformed input:

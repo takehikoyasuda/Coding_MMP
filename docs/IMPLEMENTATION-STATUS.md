@@ -4,10 +4,14 @@ Baseline recorded on 2026-08-12 with Macaulay2 1.26.06.
 
 ## Pinned sources
 
-| Component | Commit | Upstream branch at import |
-| --- | --- | --- |
-| `SteinFactorizationM2` | `321135a` | `fix/paper-stein-graph` |
-| `flip-computation` | `ddfe5b9` | `fix/m2-1.26-weil-divisors` |
+| Component | Commit at import | Upstream branch at import | Pinned now |
+| --- | --- | --- | --- |
+| `SteinFactorizationM2` | `321135a` | `fix/paper-stein-graph` | `1bd65c4` on `main` |
+| `flip-computation` | `ddfe5b9` | `fix/m2-1.26-weil-divisors` | `e4e9ac1` on `main` |
+
+Both import branches have since been merged into their repository's `main`,
+which is what the submodules follow.  The last column is as of 2026-12-20;
+`make status` prints the commits a checkout actually has.
 
 The paper itself (Takehiko Yasuda, *An algorithm for the minimal model
 program in dimension three*, [arXiv:2603.13703](https://arxiv.org/abs/2603.13703))
@@ -18,7 +22,8 @@ The source repositories had the following local state at import time:
 
 - the imported Stein and flip source trees had no uncommitted files;
 - the original Stein source was on `codex/manual-revision-independent`; the
-  corrected graph implementation now lives on `fix/paper-stein-graph`.
+  corrected graph implementation was developed on `fix/paper-stein-graph` and
+  has since been merged into `main`.
 
 ## Paper-to-code map
 
@@ -49,9 +54,10 @@ The source repositories had the following local state at import time:
 Giving an ambient variable degree zero puts its coordinate in `R_0`, and
 `X = Proj R` becomes projective over the affine `Spec R_0` rather than over a
 point.  The standard three-fold flips live there without being compactified
-first.  `references/AlgoMMP/RELATIVE-SETTING-AUDIT.md` audits what the paper's
-statements need; what follows is what the code needed.  Every item is inert
-when `R_0 = k`.
+first.  What the paper's statements need there is audited in
+`RELATIVE-SETTING-AUDIT.md`, a working note kept with the paper's sources; that
+repository is private, so the note cannot be read from this one.  What follows
+is what the code needed.  Every item is inert when `R_0 = k`.
 
 - **Ghost components.**  Classically the irrelevant ideal `B` is the
   homogeneous maximal ideal, of height `dim R >= 2`, so `V(B)` carries no

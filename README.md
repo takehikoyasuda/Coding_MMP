@@ -74,17 +74,17 @@ The current development environment uses Macaulay2 1.26.06.
 
 ## Stein graph status
 
-The Stein development branch now implements the graph construction in the
-paper as the kernel of
+`SteinFactorization` implements the graph construction in the paper as the
+kernel of
 
 ```text
 B tensor C^[k]  -->  R_gamma.
 ```
 
 The output ring contains the source and Stein coordinates, but not the original
-target coordinates. New dimension regressions detect the extra scaling
-parameter produced by the old construction. See `docs/IMPLEMENTATION-STATUS.md`
-for the verification scope and remaining review items.
+target coordinates. Dimension regressions detect the extra scaling parameter
+that an earlier construction produced. See `docs/IMPLEMENTATION-STATUS.md` for
+the verification scope and remaining review items.
 
 ## MMP integration package
 

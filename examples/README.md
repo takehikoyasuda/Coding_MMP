@@ -23,9 +23,8 @@ a bigraded ring appears in it only as the graph of a morphism.  Examples 1 to 6
 stay inside that setting: the varieties are monograded, and the bigraded rings
 are graphs of morphisms.  Example 7 keeps the single grading and drops
 `R_0 = k`, so `X` is projective over the affine `Spec R_0`; that is the
-relative setting, audited in `references/AlgoMMP/RELATIVE-SETTING-AUDIT.md`,
-and it is where the standard three-fold flips live without being compactified
-first.  Examples 8 and 9 stay there and make the program longer: three steps,
+relative setting, and it is where the standard three-fold flips live without
+being compactified first.  Examples 8 and 9 stay there and make the program longer: three steps,
 so that one of them starts from a ring an earlier step built and hands another
 on, and in Example 9 the last of the three is a flip.  The package's
 multigraded entry points, which take a multigraded
