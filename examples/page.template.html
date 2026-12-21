@@ -115,7 +115,7 @@
   <body>
 <h1>Worked examples</h1>
 
-<p class="lead">Ten worked examples that these packages compute, each with
+<p class="lead">Eleven worked examples that these packages compute, each with
 the Macaulay2 session that computes it.</p>
 
 <p>Every example has two parts.  First a short explanation of the mathematics.
@@ -129,7 +129,7 @@ their proofs are in the paper
 <p><button type="button" id="foldall" data-open="no">Expand every Macaulay2 session</button></p>
 
 <p>In Examples 1 to 6, $X$ is a normal projective threefold and $R$ is its
-homogeneous coordinate ring.  Examples 7 to 10 relax that: some of the variables
+homogeneous coordinate ring.  Examples 7 to 11 relax that: some of the variables
 are given degree zero, their coordinates land in $R_0$, and $X = \Proj R$ is
 then projective over the affine $\Spec R_0$ rather than over a point.  In all
 of them $K_X$ is the canonical divisor and $H$ is an ample Cartier divisor,
@@ -142,15 +142,15 @@ not check it.</p>
 
 <p>In the paper, $X = \Proj R$ is monograded with $R_0 = k$.  A bigraded ring
 appears only as the graph of a morphism, which is how the Stein factorization
-is computed.  Examples 1 to 6 stay inside that setting.  Examples 7 to 10 keep
+is computed.  Examples 1 to 6 stay inside that setting.  Examples 7 to 11 keep
 the single grading but drop $R_0 = k$, which is the relative setting; the
 package also has entry points that take a multigraded variety directly, and
 those go beyond the paper too, but this page does not use them.</p>
 
 <p><b>Which examples run the whole minimal model program, and which run one stage
 of it.</b>
-This matters because they are given different things.  Examples 1, 2, 7, 8, 9
-and 10 run the minimal model program (MMP) itself: the input is the homogeneous coordinate ring of $X$ and
+This matters because they are given different things.  Examples 1, 2, 7, 8, 9,
+10 and 11 run the minimal model program (MMP) itself: the input is the homogeneous coordinate ring of $X$ and
 nothing else, and the driver finds every step itself.  The others exercise a
 single stage, and each stage takes what that stage takes &mdash; the nef
 threshold and the contraction again take a ring (Example 3), the Stein
@@ -183,6 +183,7 @@ says where the join is.</p>
       <li><a href="#nontoric-2">10.2 The same in canonical index three</a></li>
       <li><a href="#nontoric-3">10.3 A divisorial contraction of a quadric cone</a></li>
     </ul></li>
+  <li><a href="#flip-first">11. A flip that is not the last step</a></li>
   <li><a href="#cost">Cost</a> &middot; <a href="#reproducing">How to repeat these runs</a> &middot; <a href="#scope">What is not here</a></li>
 </ul>
 
@@ -627,6 +628,94 @@ more with $t^3$ in place of $t^2$.</p>
 
 @@session 10-nontoric-flips | (canonicalIndexData Y)#"index" ; (canonicalNefData(Y, 2))#"nef" ; mmp#"terminationType" ; apply(mmp#"steps", r -> r#"stepType") ; (mmp#"steps"#0#"contractionSmallnessData")#"exceptionalDimension" ; (canonicalIndexData Z)#"index" ; (canonicalNefData(Z, 1))#"nef" ; singularPoints Z == 1 ; sameOverBase(Z, groundTruthZ) ; (canonicalIndexData Y3)#"index" ; apply(mmp3#"steps", r -> r#"stepType") ; sameOverBase(Z3, groundTruthZ3) ; apply(blowupMMP#"steps", r -> r#"stepType") ; blowupMMP#"terminationType"@@
 
+<h2 id="flip-first">11. A flip that is not the last step</h2>
+
+<p>In every example above that has a flip, the flip ends the MMP.  The flipping
+contraction there is the structure morphism $X \to \Spec R_0$, and the flip is
+the relative canonical model of the affine base.  Here the flip is the first
+step and the MMP goes on after it.  For that the flipping contraction has to
+be a morphism $X \to T$ onto something between $X$ and the base: $T$ is
+projective over $\Spec R_0$, it is not $\QQ$-Gorenstein, and the flip is the
+relative canonical model of $T$.</p>
+
+<p>The base is the ordinary double point
+$\Spec R_0 = \{p_2\,p_3 = p_1\,p_4\}$, the cone $\sigma$ on four rays with one
+relation:</p>
+
+<p>$$v_1 = (1,0,0),\quad v_3 = (0,0,1),\quad v_4 = (0,1,-1),\quad
+v_5 = (1,1,-2), \qquad v_1 + v_4 = v_3 + v_5 .$$</p>
+
+<p>Its two small resolutions $A$ and $A'$ cut $\sigma$ along the diagonals
+$\langle v_3,v_5\rangle$ and $\langle v_1,v_4\rangle$.  $X$ has one ray more,
+$v_2 = v_3 + v_4 = (0,1,0)$, which lies on a facet of $\sigma$, and three
+cones:</p>
+
+<p>$$\langle v_1,v_2,v_3\rangle,\qquad \langle v_1,v_2,v_5\rangle,\qquad
+\langle v_2,v_4,v_5\rangle .$$</p>
+
+<p>The middle cone has multiplicity two, so $X$ has one singular point, of
+type $\tfrac12(1,1,1)$, and canonical index $2$.  Its relative Picard number
+is two.  The fibre over the singular point of the base is the two walls
+$C_1 = \langle v_1,v_2\rangle$ and $C_2 = \langle v_2,v_5\rangle$, and
+$K \cdot C_1 = K \cdot C_2 = -\tfrac12$.  Their relations are
+$2v_3 + v_5 = v_1 + v_2$ and $v_1 + 2v_4 = v_2 + v_5$, with two rays on each
+side, so each of them spans an extremal ray whose contraction is small: $X$
+can be flipped in two ways, and the polarization decides which.  With
+$H = 3D_{v_4} + 2D_{v_5}$ the degrees are $H \cdot C_1 = 1$ and
+$H \cdot C_2 = 2$, so the threshold is $\tfrac12$ and $C_1$ alone attains it.
+The MMP is</p>
+
+<p>$$X \;\dashrightarrow\; X^+ \;\longrightarrow\; A ,
+\qquad\text{with}\qquad X \;\longrightarrow\; T \;\longleftarrow\; X^+ .$$</p>
+
+<p>$T$ is $X$ without the wall $C_1$: the two cones beside it merge into the
+cone on $v_1, v_2, v_3, v_5$, which is not simplicial, and $K_T$ is not
+$\QQ$-Cartier there, because the coefficients on the two sides of
+$2v_3 + v_5 = v_1 + v_2$ have different sums.  $X^+$ cuts that cone
+along $\langle v_3,v_5\rangle$ instead.  It is smooth, and $K$ has degree $+1$
+on the new curve.  One $K$-negative curve is left, the one that was $C_2$.
+The ring of $X^+$ carries a polarization of its own, $L = K_{X^+}$ plus the
+pull-back of that of $T$, which in terms of the transform of $H$ is
+$5K + 2H \sim D_{v_4} - D_{v_5}$, and the next step is taken with it:
+$(K \cdot C, L \cdot C) = (-1,1)$, so the threshold is $1$.  Since
+$K + L = 6\,(K + \tfrac13 H)$, that is the threshold $\tfrac13$ of the MMP
+with scaling of $H$.  There the surface $D_{v_2}$ is
+contracted onto a curve.  That is the blow-up of $A$ along a smooth curve, run
+backwards, and $K_A$ is trivial, so the MMP stops on $A$: a smooth minimal
+model, and one of the two small resolutions of the node.</p>
+
+<p>The other flip is as good as the first, and the polarization
+$H' = 3D_{v_4} + 4D_{v_5}$ selects it, since $H' \cdot C_1 = 2$ and
+$H' \cdot C_2 = 1$.  The session runs that too.  The same variety, given by its
+other coordinate ring, flips $C_2$, contracts $D_{v_2}$ and stops on $A'$.  So
+$X$ has two minimal models over the node, each reached by a run of the MMP,
+and they differ by the flop $A \dashrightarrow A'$.</p>
+
+<p>The flip is the step that the package could not do before.  It could form a
+relative canonical model over a base that is affine, or projective over a
+point, and $T$ is neither: it is $\Proj$ of a graded ring $W$ whose
+degree-zero part is $R_0$.  What it does now is described in the manual, under
+<code>relativeCanonicalModelFromBaseData</code>.  In short: no multiple of
+$K_T$ in the range searched is Cartier; the ideal $J \subset W$ whose sheaf
+is $\OO_T(K_T)$ up to a twist is blown up; the blow-up is tested to be small over
+$T$ and to satisfy Serre's condition $S_2$, which by Lemma 6.6 of the paper
+makes it the relative canonical model; and the model is then written as
+$\Proj$ of the $R_0$-algebra generated by one graded piece of $J$, with a
+certificate that this ring gives the blow-up.  The session shows $J$, the
+locus where it is not invertible &mdash; one point of $T$ &mdash; and the three
+sections that generate the ring of $X^+$.</p>
+
+<p>All the rings are subrings of $k[x,y,z,t]$ over
+$R_0 = k[y,\, y^2z,\, x,\, xyz]$, given as lists of monomials.  $T$, $X^+$ and
+the last model of each run are compared with the toric answer by relabelling
+the degree-one variables and leaving the coordinates of the base where they
+are.  That last condition is what tells $A$ from $A'$: a symmetry of the node
+exchanges them, so a comparison allowed to move the base cannot.  The
+regression <code>tests/flip-then-divisorial-mmp.m2</code> asserts all of this
+and the intersection numbers as well.</p>
+
+@@session 11-flip-then-divisorial | (canonicalIndexData X)#"index" ; (canonicalNefData(X, 2))#"nef" ; mmp#"terminationType" ; apply(mmp#"steps", r -> r#"stepType") ; apply(mmp#"steps", r -> r#"contractionIsSmall") ; flipStep#"contractionIsStructureMorphism" ; sameOverBase(T, groundTruthT) ; (canonicalIndexData(T, CanonicalIndexSearchLimit => 3))#"conclusive" ; flipModel#"relativeModelType" ; (flipStep#"inverseRelativeModelData")#"baseLocusCertified" ; sameOverBase(flipped, groundTruthFlip) ; sameOverBase(finalRing, smallResolution) ; sameOverBase(finalRing, otherSmallResolution) ; apply(mirrorMMP#"steps", r -> r#"stepType") ; sameOverBase(mirrorMMP#"finalRing", otherSmallResolution) ; sameOverBase(mirrorMMP#"finalRing", smallResolution)@@
+
 <h2 id="cost">Cost</h2>
 
 <p>Wall time of each session, from start to end.  This includes the time
@@ -645,10 +734,12 @@ run that built this page.</p>
   <tr><td>8. A three-step MMP</td><td><code>08-three-step-program.m2</code></td><td class="n">@@seconds 08-three-step-program@@ s</td></tr>
   <tr><td>9. Three steps ending in a flip</td><td><code>09-three-step-flip.m2</code></td><td class="n">@@seconds 09-three-step-flip@@ s</td></tr>
   <tr><td>10. Three MMPs that are not toric</td><td><code>10-nontoric-flips.m2</code></td><td class="n">@@seconds 10-nontoric-flips@@ s</td></tr>
+  <tr><td>11. A flip that is not the last step</td><td><code>11-flip-then-divisorial.m2</code></td><td class="n">@@seconds 11-flip-then-divisorial@@ s</td></tr>
 </table>
 
-<p>Nine of the ten run in seconds; Example 9 takes under two minutes, nearly
-all of it the first step's nef-threshold search and the contraction after it.
+<p>The first six take seconds.  Example 9 is by far the slowest, nearly all of
+its time being the first step's nef-threshold search and the contraction after
+it; Examples 7, 10 and 11 come next and take a fraction of that.
 They cover the same ground as <code>make test-core</code>.  Every push re-runs them
 and rebuilds this page, so a session that stops working stops the page from
 being published.</p>
@@ -659,7 +750,7 @@ being published.</p>
 
 <pre class="m2">git clone --recurse-submodules https://github.com/takehikoyasuda/Coding_MMP
 cd Coding_MMP
-examples/run.sh                                   # all ten
+examples/run.sh                                   # all eleven
 examples/run.sh examples/01-projective-space.m2   # or one of them</pre>
 
 <p>Each run rewrites the <code>.out</code> transcript and the <code>.time</code>
@@ -668,7 +759,7 @@ quote output that Macaulay2 no longer prints.</p>
 
 <h2 id="scope">What is not here</h2>
 
-<p>These ten examples finish.  Some other inputs do not.  Those cases were
+<p>These eleven examples finish.  Some other inputs do not.  Those cases were
 measured rather than guessed, and the measurements are in
 <a href="https://github.com/takehikoyasuda/Coding_MMP/blob/main/research-log/README.md"><code>research-log/</code></a>.
 What the implementation is tested and trusted to do is listed in

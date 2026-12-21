@@ -16,6 +16,7 @@ Macaulay2 sessions and published at
 | `08-three-step-program.m2` | `S3 x A^1` over `A^3`: a program three steps long, three divisorial contractions in a row, with both intermediate models checked against ground truth |
 | `09-three-step-flip.m2` | over example 7's non-Q-Gorenstein affine base: three steps ending in a flip -- two divisorial contractions, then the flip that was K-trivial until they happened |
 | `10-nontoric-flips.m2` | not toric: two flips of `G_m`-quotients of a hypersurface in `A^5`, through a `cA/2` and a `cA/3` point, each checked against an independently built flip; and the blow-up of `xy = z^2 + w^3`, whose quadric cone contracts divisorially |
+| `11-flip-then-divisorial.m2` | over the node: a flip that is not the last step -- the flipping contraction goes onto an intermediate target that is not Q-Gorenstein, a divisorial contraction follows, and the program stops on a small resolution; run with a second polarization it takes the other flip and stops on the other small resolution |
 
 ## Scope
 
@@ -29,7 +30,10 @@ being compactified first.  Examples 8 and 9 stay there and make the program long
 so that one of them starts from a ring an earlier step built and hands another
 on, and in Example 9 the last of the three is a flip.  Example 10 stays there
 too and leaves the toric world: every variety in Examples 6 to 9 is toric, and
-its three are not.  The package's
+its three are not.  Example 11 is toric again and puts the flip first: the
+flipping contraction is not the structure morphism but a morphism onto a
+target that is itself projective over the base, and a divisorial contraction
+follows the flip.  The package's
 multigraded entry points, which take a multigraded
 variety directly, are a separate extension beyond the paper (see
 `docs/PAPER-SYNC.md`), and this page does not use them.
@@ -44,7 +48,7 @@ the published page is transcribed by hand, so it cannot quote output Macaulay2
 no longer produces.
 
 ```sh
-make examples        # re-run all ten and rewrite every .out and .time
+make examples        # re-run all eleven and rewrite every .out and .time
 make examples-page   # build ./preview/examples.html and look at it
 make site            # the whole published site, manual included, into ./site
 ```
@@ -109,6 +113,8 @@ The examples cover the same ground as `tests/nefness.m2`,
 shown here and run in `make test-core`.  Example 10 has
 `tests/nontoric-relative-mmp.m2`, which also asserts what its session leaves to
 the prose: the intersection numbers of `K` with the two curves of each flip.
+Example 11 has `tests/flip-then-divisorial-mmp.m2`, which does the same for
+its curves, on `X`, on the flipped model and on the minimal model.
 
 CI re-runs `examples/run.sh` on every push before it rebuilds the page, so the
 published page always shows what the current sources produce.  The committed

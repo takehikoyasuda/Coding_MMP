@@ -139,10 +139,12 @@ what the code needs.
    minors of a 13 by 49 Jacobian.  `R1` cannot simply be dropped either:
    birationality only makes the codimension-one points of the image have finite
    fibres, which does not stop the image from being singular there.  This is
-   what keeps the two-step program that contains a *flip*
+   what keeps that input's two-step program that contains a *flip*
    (`X --divisorial--> Y --flip--> Z` on the same toric circuit) out of reach,
    while the two-step program in the worked example, whose target is
    `A^2 x P^1` and so needs no work to normalize, runs in eighteen seconds.
+   Programs with a flip in them were reached on other inputs: three steps
+   ending in a flip (`examples/09-three-step-flip.m2`), and item 11.
 9. **Not implemented:** an exact Cartier test for weighted gradings.  On a
    weighted presentation `Spec R - V(B)` is not a torsor over `X`, so a divisor
    can be locally free on the punctured cone without being invertible on `X`,
@@ -159,3 +161,37 @@ what the code needs.
     one change they needed: the relative canonical model could come back with a
     redundant degree-one generator, since `trim` is not minimal over the
     ungraded coordinate ring of the base, and that generator is now dropped.
+11. **Implemented:** a flip that is not the last step.  Until this item a
+    flipping contraction could only be the structure morphism
+    `X -> Spec R_0`, so a flip ended the program.  When the relative Picard
+    rank is two or more at the flip, the contraction goes onto an intermediate
+    target `T = Proj W` that is not Q-Gorenstein, and Algorithm 4 has to be
+    run over `T`.  It is: the canonical blow-up ideal is blown up over the
+    cone `Spec W` and tested there with FlipComputation's two tests, against
+    the product irrelevant ideal, and the model is handed on as `Proj` of the
+    `R_0`-algebra one graded piece of the ideal generates, with a certificate
+    when the smallest slope is used and a normality test of the ring.  The
+    Q-Gorenstein test is interleaved with the blow-up, two multiples ahead,
+    instead of being run to index twelve first, which on a target that is not
+    Q-Gorenstein cost five minutes and decided nothing.  The example is over
+    the ordinary double point: `X` of relative Picard rank two with a
+    `1/2(1,1,1)` point flips, a divisorial contraction follows, and the
+    program stops on a small resolution of the node; with a second
+    polarization it takes the other flip and stops on the other small
+    resolution (`tests/flip-then-divisorial-mmp.m2`,
+    `examples/11-flip-then-divisorial.m2`).  It also brought out an error in
+    the smallness test onto an intermediate target, where section
+    representatives with a common factor made a small contraction look
+    divisorial; the test now works chart by chart.  Open: a second example.
+    The one candidate tried in which a second flip follows the first did not
+    get through its first contraction in thirty minutes.
+12. **Worked around, not reported upstream:** Macaulay2's `saturate` in a
+    polynomial ring without a heft vector, which is what the ambient ring of
+    every input of this milestone is.  For a homogeneous ideal and a
+    homogeneous element of nonzero degree it can return an ideal that is not
+    saturated; `docs/IMPLEMENTATION-STATUS.md` has the mechanism and what was
+    measured.  No recorded result depended on it.  The package installs a
+    strategy that answers those calls by iterated quotients
+    (`tests/saturation-without-heft.m2`).  Open: a report to Macaulay2 with the
+    three-line reproducer, after which the strategy can go once the fixed
+    version is the oldest one supported.
