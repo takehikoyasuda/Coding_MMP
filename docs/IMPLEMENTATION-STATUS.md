@@ -110,11 +110,12 @@ is what the code needed.  Every item is inert when `R_0 = k`.
   degree-one variables, and a degree-zero syzygy exhibiting `u_1 A = u B` puts
   `u/u_1 = A/B` in `Frac(T)`), and the image is checked normal, so Zariski's
   main theorem gives `Phi_* O_X = O` of the image.  Smallness there uses
-  `Omega_{X/T}` rather than the graph, and needs no exterior power: the cone map
-  is a `mu_e` quotient whose fixed locus lies in `V(B)` and is saturated away,
-  and the extension is algebraic, so `Omega` is generically zero and its
-  annihilator cuts out the support.  This is what makes a relative program more
-  than one birational step long.
+  `Omega_{X/T}` rather than the graph, and needs no exterior power: with `R`
+  generated in degree one and representatives of positive degree `e`, the cone
+  map is, where the representatives do not all vanish, an etale `mu_e`-cover
+  followed by a base change of the morphism, and the extension is algebraic,
+  so `Omega` is generically zero and its annihilator cuts out the support.
+  This is what makes a relative program more than one birational step long.
 
 - **Programs three steps long.**  Two steps is the shortest length at which a
   sequence exists at all, and in the two-step input each step is also an end:
@@ -291,6 +292,31 @@ is what the code needed.  Every item is inert when `R_0 = k`.
   are checked to cover `X`, and the answers are intersected.  Every earlier
   regression gives the verdict it gave before.
 
+  That repair had an error of its own, which a separate review pass over this
+  work found after it was first committed.  When `X` is birational to its
+  base the colon ideal has generators of degree zero, and the representatives
+  such a generator gives lie in `R_0`.  They do not see the cone direction:
+  the differentials they leave have rank one everywhere, and the chart came
+  back as the whole of `X`.  Whether such a generator was reached before the
+  charts covered `X` depended on the order in which Macaulay2 listed them.
+  On the example it was not reached.  It was with the same contraction given
+  by two sections in one order and not in the other, and with the base of the
+  same `X` presented by one redundant generator, where the driver called the
+  flip "mixed" with a three-dimensional exceptional locus; and at the second
+  step of `tests/three-step-relative-mmp.m2` the record said dimension three
+  for a surface, the verdict "divisorial" being right all the same.  The
+  error went one way only: a small contraction could be reported not small,
+  and a contraction that is not small could not be reported small, since the
+  charts used always covered `X`.  A generator of degree zero is now replaced
+  by its products with the fibre coordinates, which lie in the colon ideal,
+  give representatives of degree one, and have between them the chart it had.
+  Both regressions assert the cases that failed, among them the one-section
+  case, where the image is the base and the answer has to be the exceptional
+  locus of the structure morphism, which is computed by another criterion.
+  The function also refuses a ring with a fibre coordinate of degree other
+  than one, for which its argument does not hold; the driver never passed it
+  one.
+
   The ideal that is blown up is that of an effective divisor `E` with
   `O(-E)` equal to `omega_T` up to a twist.  The canonical divisor the package
   computes on the example's target is anti-effective, so there `E = -K`; when
@@ -368,7 +394,10 @@ is what the code needed.  Every item is inert when `R_0 = k`.
   run in the time they did: 95, 145, 34 and 41 s before, 94, 144, 32 and 40 s
   after.  `tests/saturation-without-heft.m2` asserts the answers, each
   certified without `saturate`, and fails on a Macaulay2 that does not consult
-  the strategy.  The problem has not been reported upstream yet.
+  the strategy.  Two things the strategy cannot do: a call that asks for
+  Bayer's method by name gets it, and `saturate` caches its answer on the
+  ideal, so one saturated before the package was loaded keeps the answer it
+  was given.  The problem has not been reported upstream yet.
 
 Three things are not done.  The fibre-type case of the above is refused:
 certifying connected fibres there needs the `A`-module version of

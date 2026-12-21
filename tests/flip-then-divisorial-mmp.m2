@@ -5,7 +5,7 @@ needsPackage("FlipComputation",
 
 -- A relative MMP that goes on after a flip.
 --
--- Runs in about a minute.
+-- Runs in about a minute and a half.
 --
 -- Every flip in the other regressions is the last step of its program, and for
 -- a reason that used to be structural: the only flipping contraction the code
@@ -400,3 +400,83 @@ assert(#(doubledModel#"relativeModelSections") == 5);
 << "OK flip then divisorial: the product irrelevant ideal and the "
    << "certificate for the smallest slope are both needed on this target."
    << endl;
+
+-- A verdict on smallness cannot depend on how the morphism is written down:
+-- on the order of the sections, on which sections of which multiple are used,
+-- or on the presentation of the base.  It did.  The charts of
+-- affineTargetSmallnessInternal come from the generators of a colon ideal,
+-- and when X is birational to its base some of those have degree zero.  The
+-- representatives such a generator gives lie in R_0, the differentials they
+-- leave have rank one, and the whole of X came back as the exceptional locus.
+-- Whether such a generator was reached before the charts covered X was a
+-- matter of the order Macaulay2 listed them in.  For the three sections of the
+-- flipping contraction above it was not reached, which is all that made the
+-- first step a flip.  Generators of degree zero are now replaced by their
+-- products with the fibre coordinates, and every case below failed before.
+targetSmallness = privateOf "affineTargetSmallnessInternal";
+structureExceptional = privateOf "affineExceptionalIdealInternal";
+fibreOf = R -> select(gens R, g -> (degree g)#0 > 0);
+flipLocus = radical (flipStep#"contractionSmallnessData")#"exceptionalIdeal";
+assert(ring flipLocus === X);
+
+-- The same contraction by two sections instead of three.  q_4 and q_3 have
+-- the ratio x^2*z, and the ratios of q_4, q_3, q_2 are its powers, so the two
+-- define the same morphism onto the same T, embedded by half the
+-- polarization.  In the order q_4, q_3 two of the charts came from degree
+-- zero.  The mirror image behaves the same.
+qX = fibreOf X;
+scan({{qX#3,qX#2},{qX#2,qX#3}}, pair -> (
+    answer := targetSmallness(X,pair,3);
+    assert(answer#"isSmall");
+    assert(answer#"exceptionalDimension" == 1);
+    assert(radical answer#"exceptionalIdeal" == flipLocus);
+    ));
+qMirror = fibreOf mirrorX;
+scan({{qMirror#0,qMirror#1},{qMirror#1,qMirror#0}}, pair -> (
+    answer := targetSmallness(mirrorX,pair,3);
+    assert(answer#"isSmall");
+    assert(answer#"exceptionalDimension" == 1);
+    ));
+
+-- One section alone maps X onto Spec R_0, and the only multipliers are the
+-- section itself and 1, so a chart of degree zero cannot be avoided.  The
+-- exceptional locus must be that of the structure morphism, the surface D_2,
+-- which affineExceptionalIdealInternal finds by a different criterion.
+oneSection = targetSmallness(X,{qX#0},3);
+assert(not oneSection#"isSmall");
+assert(oneSection#"exceptionalDimension" == 2);
+assert(radical oneSection#"exceptionalIdeal" == radical structureExceptional X);
+
+-- The same X with its base presented by five generators, the fifth being the
+-- square of the fourth.  The driver finds the same three sections, and with
+-- Macaulay2 1.26.06 a generator of degree zero then comes second: the
+-- contraction was reported not small, and the program called its first step
+-- "mixed".
+use cox;
+redundantAmbient = QQ[p_1 .. p_5, q_1 .. q_4,
+    Degrees => {0,0,0,0,0,1,1,1,1}];
+redundantX = redundantAmbient/ker map(cox,redundantAmbient,
+    join(baseGenerators,{x^2*y^2*z^2, t, z*t, x^2*z^2*t, x^4*z^3*t}));
+redundantContraction = canonicalContractionData(redundantX,2);
+assert(redundantContraction#"conclusive");
+assert(redundantContraction#"threshold" == 1/2);
+assert(#(redundantContraction#"relativeTargetSections") == 3);
+redundantSmallness = contractionSmallnessData redundantContraction;
+assert(redundantSmallness#"isSmall");
+assert(redundantSmallness#"exceptionalDimension" == 1);
+
+-- The smallest instance.  The blow-up of the plane at the origin is Proj of
+-- the Rees algebra of (c_1,c_2).  The sections u_1^2, u_1*u_2 map it to
+-- itself, so nothing is exceptional; the one section u_1 maps it to the
+-- plane, and the exceptional curve is.
+blowupOfPlane = QQ[u_1,u_2,c_1,c_2,Degrees=>{1,1,0,0}]/(c_1*u_2-c_2*u_1);
+identityOfBlowup = targetSmallness(blowupOfPlane,{u_1^2,u_1*u_2},2);
+assert(identityOfBlowup#"exceptionalLocusEmpty");
+assert(identityOfBlowup#"exceptionalDimension" == -1);
+blowdownOfPlane = targetSmallness(blowupOfPlane,{u_1},2);
+assert(not blowdownOfPlane#"isSmall");
+assert(blowdownOfPlane#"exceptionalDimension" == 1);
+
+<< "OK flip then divisorial: the smallness verdict is the same for other "
+   << "sections of the same contraction and for a redundant presentation of "
+   << "the base." << endl;

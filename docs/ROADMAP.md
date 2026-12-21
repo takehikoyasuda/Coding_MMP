@@ -182,9 +182,13 @@ what the code needs.
     `examples/11-flip-then-divisorial.m2`).  It also brought out an error in
     the smallness test onto an intermediate target, where section
     representatives with a common factor made a small contraction look
-    divisorial; the test now works chart by chart.  Open: a second example.
-    The one candidate tried in which a second flip follows the first did not
-    get through its first contraction in thirty minutes.
+    divisorial; the test now works chart by chart.  A separate review pass
+    then found a second error, in that repair: a chart taken from
+    representatives of degree zero reported the whole of `X`, and only the
+    order of Macaulay2's generators had kept it out of sight on the example.
+    Such a chart is now replaced by charts of degree one.  Open: a second
+    example.  The one candidate tried in which a second flip follows the first
+    did not get through its first contraction in thirty minutes.
 12. **Worked around, not reported upstream:** Macaulay2's `saturate` in a
     polynomial ring without a heft vector, which is what the ambient ring of
     every input of this milestone is.  For a homogeneous ideal and a
