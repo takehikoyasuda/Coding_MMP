@@ -78,7 +78,8 @@ CORE_TESTS := nefness contraction relative-model multigraded-nefness \
 	noether-canonical-ideal cartier-index-fastpath \
 	threshold-cost-aware-search multigraded-mmp-driver \
 	negative-curve-witness-multigraded relative-affine-flip-mmp \
-	three-step-relative-mmp three-step-flip-mmp nontoric-relative-mmp
+	three-step-relative-mmp three-step-flip-mmp nontoric-relative-mmp \
+	flip-then-divisorial-mmp saturation-without-heft
 
 test-core: $(CORE_TESTS:%=test-core-%)
 
