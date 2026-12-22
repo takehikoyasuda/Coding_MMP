@@ -70,13 +70,17 @@ is what the code needed.  Every item is inert when `R_0 = k`.
   Measured on `Bl_0(A^3)`: the degree-zero sections of `K + 2H` are 4 with the
   ghost and 1 without, and `K + 2H` is trivial there.
 - **Cartier tests.**  `isCartier(D, IsGraded => true)` saturates the
-  non-Cartier locus against `getIrrelevantIdeal(R)`, the homogeneous maximal
-  ideal.  Over an affine base that ideal contains the base coordinates, so the
-  saturation discards the point of `X` over the origin of `Spec R_0` -- where a
-  relative contraction's singularity sits.  `mmpIsCartierInternal` saturates
-  only against `B`, which is the identical answer classically (`B` is generated
-  by variables, so `B` is contained in `m` and
-  `saturate(saturate(J,m),B) = saturate(J,B)`).
+  non-Cartier locus against `getIrrelevantIdeal(R)`, the ideal of the
+  variables of positive degree, which over an affine base is `B`.
+  `mmpIsCartierInternal` saturates against the same ideal after dropping the
+  components of the divisor inside `V(B)`, and gives the same verdict.  This
+  paragraph used to say that `getIrrelevantIdeal` is the homogeneous maximal
+  ideal and that saturating against it made the canonical index of the toric
+  flip's source come back 1.  That was wrong, as a review pass in December 2026
+  showed by running both tests side by side.  The index 1 belongs to the
+  weighted presentation of that source: with a fibre variable of degree two
+  the punctured cone is not a torsor over `X`, and the test, which is a test
+  on the punctured cone, over-reports.  The second Veronese is what fixed it.
 - **The canonical-ideal seed is refused.**  It embeds `omega_R`, which is
   `O_{Spec R}(K)` for the unnormalized divisor, so its degree bookkeeping
   answers about the wrong module.
@@ -339,6 +343,23 @@ is what the code needed.  Every item is inert when `R_0 = k`.
   `(J^k)_{ke} = (J_e)^k`; the certificate holds at the slopes `d+1` and `d+2`
   every time and at the slope `d` only for some; and `S_2` of the ring agrees
   with `isNormal`.
+
+  Three separate review passes then went through the code and its comments
+  claim by claim, each given the code and not the conclusions, with
+  experiments of their own.  One found the error in the smallness test
+  described above.  The other two found no way for the new algorithm to
+  return a wrong model or a false "Cartier" on a normal target generated in
+  degree one: the two tests on the cone agreed with a chart-by-chart
+  computation on about 200 ideals, three of them over a target that is not
+  toric; the certificate for the smallest slope agreed with an independent
+  one in 549 cases; and the Cartier test agreed with the toric criterion on
+  120 divisors.  They corrected comments, the one on the Cartier test above
+  among them, and they marked one thing as not proved: that some multiplier
+  gives a diagonal ring that is normal at one of the three slopes tried.
+  The paper's Proposition 6.8 covers the two tests on the blow-up and not
+  this.  It holds when the fibres of the blow-up over the base have dimension
+  at most one and `H^1(O) = 0`, which is the case of the example, and a
+  failure makes the function give up, not return a wrong model.
 
   What is not covered.  The target has to be generated in degree one over the
   base, which the targets the driver builds are.  And one example is one

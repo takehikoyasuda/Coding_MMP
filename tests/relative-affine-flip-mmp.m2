@@ -64,10 +64,9 @@ assert(isNormal Y);
 assert(any(flatten degrees Y, d -> d == 0));
 
 -- The canonical index is 2, which is what the 1/2(1,1,1) point forces, and K
--- is not nef.  Both were wrong before the relative-setting work: the index came
--- back 1 because isCartier's graded branch saturates the non-Cartier locus
--- against the homogeneous maximal ideal, which over an affine base contains the
--- base coordinates and so discards the very point where K fails to be Cartier.
+-- is not nef.  (On the weighted presentation the index comes back 1, for the
+-- reason given above; an earlier version of this comment blamed the ideal
+-- that isCartier saturates against, which was not the cause.)
 indexY = canonicalIndexData Y;
 assert(indexY#"conclusive");
 assert(indexY#"index" == 2);

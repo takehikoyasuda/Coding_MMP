@@ -104,10 +104,11 @@ what the code needs.
    inside `V(B)` that are not on `X` but do change the graded module and every
    section count taken from it (section 9.1 of the audit).
 4. **Implemented:** the Cartier test, the canonical index, and the
-   canonical-ideal seed over an affine base.  `isCartier`'s graded branch
-   saturates against the homogeneous maximal ideal, which there contains the
-   base coordinates and discards the point over the origin of `Spec R_0`; the
-   seed embeds `omega_R`, which is the unnormalized divisor's module.
+   canonical-ideal seed over an affine base.  The Cartier test is exact when
+   the fibre variables have degree one and over-reports on a weighted
+   presentation (an earlier account here, which blamed the ideal `isCartier`
+   saturates against, was wrong); the seed embeds `omega_R`, which is the
+   unnormalized divisor's module.
 5. **Implemented:** smallness of the structure morphism, from the relative
    differentials of `Spec R` over `Spec R_0`, and the relative canonical model
    over an affine base, re-graded from FlipComputation's Rees presentation into
