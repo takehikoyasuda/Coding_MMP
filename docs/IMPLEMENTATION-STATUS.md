@@ -418,7 +418,8 @@ is what the code needed.  Every item is inert when `R_0 = k`.
   the strategy.  Two things the strategy cannot do: a call that asks for
   Bayer's method by name gets it, and `saturate` caches its answer on the
   ideal, so one saturated before the package was loaded keeps the answer it
-  was given.  The problem has not been reported upstream yet.
+  was given.  The problem has not been reported upstream, and no report is
+  planned (decided 2026-12-25); the strategy stays in the package.
 
 Three things are not done.  The fibre-type case of the above is refused:
 certifying connected fibres there needs the `A`-module version of

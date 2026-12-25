@@ -190,13 +190,13 @@ what the code needs.
     Such a chart is now replaced by charts of degree one.  Open: a second
     example.  The one candidate tried in which a second flip follows the first
     did not get through its first contraction in thirty minutes.
-12. **Worked around, not reported upstream:** Macaulay2's `saturate` in a
+12. **Worked around; not being reported upstream:** Macaulay2's `saturate` in a
     polynomial ring without a heft vector, which is what the ambient ring of
     every input of this milestone is.  For a homogeneous ideal and a
     homogeneous element of nonzero degree it can return an ideal that is not
     saturated; `docs/IMPLEMENTATION-STATUS.md` has the mechanism and what was
     measured.  No recorded result depended on it.  The package installs a
     strategy that answers those calls by iterated quotients
-    (`tests/saturation-without-heft.m2`).  Open: a report to Macaulay2 with the
-    three-line reproducer, after which the strategy can go once the fixed
-    version is the oldest one supported.
+    (`tests/saturation-without-heft.m2`).  A report to Macaulay2 was the open
+    item here and is not going to be made (decided 2026-12-25), so nothing is
+    open and the strategy stays in the package.
