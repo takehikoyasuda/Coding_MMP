@@ -4,6 +4,12 @@ The minimal model programs these packages run to completion, kept as real
 Macaulay2 sessions and published at
 <https://takehikoyasuda.github.io/Coding_MMP/examples.html>.
 
+The page is in two parts.  Part I is in the paper.  Part II goes beyond the
+paper and is experimental; [`docs/BEYOND-THE-PAPER.md`](../docs/BEYOND-THE-PAPER.md)
+lists every difference from the paper.
+
+**Part I. In the paper**: `X` projective over a field.
+
 | File | What it computes |
 | --- | --- |
 | `01-projective-space.m2` | `P3`: `K` non-nef, nef threshold `4`, contraction to a point, one-step MMP |
@@ -12,6 +18,12 @@ Macaulay2 sessions and published at
 | `04-disconnected-fibres.m2` | `P1xP2 -> P1` through the squaring map: a Stein factorization whose finite part has degree 2 |
 | `05-blowup-of-a-line.m2` | `Bl_L(P3)`: Stein factorization, divisorial (codimension 1) against the ODP small resolution (codimension 2), then `Bl_L(P3) -> P3 -> point` |
 | `06-toric-flip.m2` | toric circuit target: relative canonical model is a flip, with a certified inverse rational map |
+
+**Part II. Beyond the paper, experimental**: `X` projective over an affine
+base.
+
+| File | What it computes |
+| --- | --- |
 | `07-affine-base-flip.m2` | over an affine base: `threefoldMMPData` finds the flipping contraction itself and returns the flip; also a divisorial step, an index-three flip, and a two-step program through an intermediate target |
 | `08-three-step-program.m2` | `S3 x A^1` over `A^3`: a program three steps long, three divisorial contractions in a row, with both intermediate models checked against ground truth |
 | `09-three-step-flip.m2` | over example 7's non-Q-Gorenstein affine base: three steps ending in a flip -- two divisorial contractions, then the flip that was K-trivial until they happened |
@@ -33,7 +45,17 @@ too and leaves the toric world: every variety in Examples 6 to 9 is toric, and
 its three are not.  Example 11 is toric again and puts the flip first: the
 flipping contraction is not the structure morphism but a morphism onto a
 target that is itself projective over the base, and a divisorial contraction
-follows the flip.  The package's
+follows the flip.
+
+Examples 7 to 11 are not an implementation of the paper.  The paper does not
+treat the relative setting; in these examples the contraction's target is not
+computed by the paper's Stein factorization, and Example 11 hands its flip on
+by a construction that is not in the paper and whose termination is not
+proved.  The mathematics of this part was worked out with AI systems and is
+checked by computation, not by a referee, and not in detail by the author.
+See [`docs/BEYOND-THE-PAPER.md`](../docs/BEYOND-THE-PAPER.md).
+
+The package's
 multigraded entry points, which take a multigraded
 variety directly, are a separate extension beyond the paper (see
 `docs/PAPER-SYNC.md`), and this page does not use them.

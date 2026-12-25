@@ -54,7 +54,10 @@ The source repositories had the following local state at import time:
 Giving an ambient variable degree zero puts its coordinate in `R_0`, and
 `X = Proj R` becomes projective over the affine `Spec R_0` rather than over a
 point.  The standard three-fold flips live there without being compactified
-first.  What the paper's statements need there is audited in
+first.  This setting goes beyond the paper and is experimental;
+[BEYOND-THE-PAPER.md](BEYOND-THE-PAPER.md) lists, in one place, every
+difference from the paper that the items below introduce.  What the paper's
+statements need there is audited in
 `RELATIVE-SETTING-AUDIT.md`, a working note kept with the paper's sources; that
 repository is private, so the note cannot be read from this one.  What follows
 is what the code needed.  Every item is inert when `R_0 = k`.

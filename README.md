@@ -10,6 +10,23 @@ the top-level MMP driver. The paper itself is available on arXiv
 repository. Numbered results are cited by their v3 numbering; earlier versions
 number some of them differently.
 
+### What is in the paper and what goes beyond it
+
+Part of this repository implements the paper.  Part of it goes beyond the
+paper and is experimental.
+
+| Worked examples | Input | Status |
+| --- | --- | --- |
+| 1 to 6 | `X` projective over a field | **In the paper.**  Algorithms 1 to 5, proved there. |
+| 7 to 10 | `X` projective over an affine base | **Beyond the paper, experimental.**  The paper's algorithms carried over to a setting the paper does not treat. |
+| 11 | the same, with a flip that is not the last step | **Beyond the paper, experimental.**  Uses one construction that is not in the paper and whose termination is not proved. |
+
+In the experimental part the mathematics, and not only the code, was worked
+out with AI systems.  It is checked by computation, it has not been refereed,
+and the author has not verified it in detail.
+[docs/BEYOND-THE-PAPER.md](docs/BEYOND-THE-PAPER.md) lists every difference
+from the paper.
+
 ### 📖 Read the manuals
 
 | package | what it does |
@@ -36,9 +53,11 @@ flipping contraction by itself and flips it, a program three steps long, a
 program three steps long that ends in a flip, flips and a divisorial
 contraction of threefolds that are not toric, and a program that goes on after
 a flip.  Each has a brief mathematical
-account and the Macaulay2 session that produces it.  The first six stay inside
+account and the Macaulay2 session that produces it.  The page is in two parts.
+Part I, the first six, stays inside
 the paper's setting, with monograded varieties and bigraded rings only as
-graphs of morphisms; the last five keep the single grading and drop
+graphs of morphisms.  Part II, the last five, goes beyond the paper and is
+experimental: it keeps the single grading and drops
 `R_0 = k`, so that `X` is projective over an affine base, which is where the
 standard three-fold flips live and where a program can run for more than one
 birational step.  The sources are in [`examples/`](examples/README.md).
@@ -72,6 +91,7 @@ suites, the manual, and the worked examples all pass there too.
 | `docs/IMPLEMENTATION-STATUS.md` | trusted scope, known failures, and paper-to-code map |
 | `docs/ROADMAP.md` | implementation order for the full MMP |
 | `docs/PAPER-SYNC.md` | what the paper's revision changed, what has been followed, and what is outstanding |
+| [`docs/BEYOND-THE-PAPER.md`](docs/BEYOND-THE-PAPER.md) | which parts implement the paper, which go beyond it, and every difference from the paper |
 | `scripts/test-upstreams.sh` | reproducible baseline test runner |
 | [`examples/`](examples/README.md) | the worked-examples page: example sources, captured Macaulay2 transcripts, and the page builder |
 | [`research-log/`](research-log/README.md) | archived cost measurements, root-cause investigations, and negative results from performance work; not required reading to use the package |
@@ -188,7 +208,8 @@ inputs, and outputs, with runnable examples for the top-level API. It also has
 one topic page rather than a function page, *the relative setting over an
 affine base*, which explains how to present `X = Proj R` as projective over the
 affine `Spec R_0` — the setting where the standard three-fold flips live and
-where a program can run for several birational steps — what the contraction
+where a program can run for several birational steps, which goes beyond the
+paper and is experimental — what the contraction
 results then report, and the four things worth knowing before presenting an
 input that way. Build and browse it with
 
@@ -244,8 +265,13 @@ The integration-layer code, tests, and documentation in this repository were
 written essentially by an AI system (Claude), with edits by the author.
 ChatGPT was also used during development, mainly for design and algorithm
 discussion.  The author has read the AI-written material and believes it to be
-correct, but has not checked every detail.  The underlying algorithms are the ones in the paper
-above, and each one added here is checked against the regression suite in
+correct, but has not checked every detail.  For an input in the paper's
+setting the underlying algorithms are the ones in the paper above.  The parts
+that go beyond the paper -- the relative setting over an affine base and the
+multigraded entry points -- are experimental: there the mathematics too was
+worked out with AI systems, and the author has not verified it in detail;
+[docs/BEYOND-THE-PAPER.md](docs/BEYOND-THE-PAPER.md) says what differs.
+Everything added here is checked against the regression suite in
 `tests/`, so large errors are unlikely, but this is a research prototype, not
 verified software.
 

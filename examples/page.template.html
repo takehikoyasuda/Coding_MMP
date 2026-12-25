@@ -110,6 +110,32 @@
       ul.toc { list-style: none; padding-left: 0; }
       ul.toc li { margin: .25em 0; }
       ul.toc ul.toc { padding-left: 1.5em; margin: .2em 0; font-size: 95%; }
+      /* The page is in two parts: what is in the paper, and what goes beyond
+         it.  The part headings, the label on every example and the notes in
+         Part II all carry the same two colours, so that a reader who lands in
+         the middle of the page can tell which part it is. */
+      h2.part { margin-top: 3em; padding: .45em .7em; border-bottom: none; font-size: 1.3em; }
+      h2.part.paper { background: #eef3ea; border-left: 5px solid #6d8f55; }
+      h2.part.beyond { background: #fbf1e0; border-left: 5px solid #c9992e; }
+      h2.part.about { background: #f2f2ee; border-left: 5px solid #8a8a72; }
+      .scope {
+        font-family: sans-serif; font-size: 58%; font-weight: normal;
+        border-radius: 3px; padding: .2em .6em; margin-left: .5em;
+        vertical-align: middle; white-space: nowrap;
+      }
+      .scope.paper { background: #eef3ea; border: 1px solid #b9c9ad; color: #3d5a2a; }
+      .scope.beyond { background: #fbf1e0; border: 1px solid #e0c48f; color: #7a5310; }
+      table.parts { border-collapse: collapse; margin: 1em 0; font-size: 95%; }
+      table.parts td { border: 1px solid #ccc; padding: .45em .7em; vertical-align: top; }
+      table.parts td.paper { background: #eef3ea; white-space: nowrap; }
+      table.parts td.beyond { background: #fbf1e0; white-space: nowrap; }
+      .beyond-note {
+        background: #fbf1e0; border: 1px solid #e0c48f; border-left: 5px solid #c9992e;
+        padding: .2em 1em; margin: 1.2em 0;
+      }
+      p.differs { border-left: 3px solid #e0c48f; padding-left: .8em; font-size: 94%; }
+      p.tocpart { margin: 1em 0 .2em; }
+      table.runs th.group { background: #fff; font-weight: normal; font-style: italic; }
     </style>
   </head>
   <body>
@@ -118,13 +144,25 @@
 <p class="lead">Eleven worked examples that these packages compute, each with
 the Macaulay2 session that computes it.</p>
 
-<p>Every example has two parts.  First a short explanation of the mathematics.
-Then the session that does the computation.  The sessions are real: the input
+<p>The page is in two parts, and they do not have the same standing.  The
+paper is <a href="https://arxiv.org/abs/2603.13703">arXiv:2603.13703</a>.</p>
+
+<table class="parts">
+  <tr><td class="paper"><a href="#part-paper"><b>Part I.  In the paper</b></a><br>Examples 1 to 6</td>
+      <td>$X$ is projective over a field.  The algorithms and their proofs
+      are in the paper, and the code implements them.</td></tr>
+  <tr><td class="beyond"><a href="#part-beyond"><b>Part II.  Beyond the paper</b></a><br>experimental<br>Examples 7 to 11</td>
+      <td>$X$ is projective over an affine base.  The paper does not treat
+      this.  The mathematics was worked out with AI systems and is checked by
+      computation; it has not been refereed, and the author has not verified
+      it in detail.</td></tr>
+</table>
+
+<p>Every example starts with a short explanation of the mathematics.  Then
+comes the session that does the computation.  The sessions are real: the input
 files in <code>examples/*.m2</code> are given to Macaulay2, and the output is
 saved exactly as Macaulay2 printed it.  Each session is folded, with its main
-results shown on the fold.  Click one to read all of it.  The algorithms and
-their proofs are in the paper
-(<a href="https://arxiv.org/abs/2603.13703">arXiv:2603.13703</a>).</p>
+results shown on the fold.  Click one to read all of it.</p>
 
 <p><button type="button" id="foldall" data-open="no">Expand every Macaulay2 session</button></p>
 
@@ -143,9 +181,10 @@ not check it.</p>
 <p>In the paper, $X = \Proj R$ is monograded with $R_0 = k$.  A bigraded ring
 appears only as the graph of a morphism, which is how the Stein factorization
 is computed.  Examples 1 to 6 stay inside that setting.  Examples 7 to 11 keep
-the single grading but drop $R_0 = k$, which is the relative setting; the
-package also has entry points that take a multigraded variety directly, and
-those go beyond the paper too, but this page does not use them.</p>
+the single grading but drop $R_0 = k$, which is the relative setting, and
+<a href="#part-beyond">Part II</a> says what the code does differently there.
+The package also has entry points that take a multigraded variety directly.
+Those go beyond the paper too, but this page does not use them.</p>
 
 <p><b>Which examples run the whole minimal model program, and which run one stage
 of it.</b>
@@ -161,6 +200,9 @@ says where the join is.</p>
 
 <h2 id="contents">Contents</h2>
 
+<p class="tocpart"><a href="#part-paper"><b>Part I.  In the paper</b></a>
+<span class="scope paper">In the paper</span></p>
+
 <ul class="toc">
   <li><a href="#p3">1. Projective space</a></li>
   <li><a href="#quintic">2. A quintic threefold</a></li>
@@ -168,6 +210,12 @@ says where the join is.</p>
   <li><a href="#disconnected">4. A map with disconnected fibres</a></li>
   <li><a href="#blowup-line">5. Blowing up a line, and a two-step MMP</a></li>
   <li><a href="#flip">6. A toric flip</a></li>
+</ul>
+
+<p class="tocpart"><a href="#part-beyond"><b>Part II.  Beyond the paper</b></a>
+<span class="scope beyond">Beyond the paper &middot; experimental</span></p>
+
+<ul class="toc">
   <li><a href="#affine-flip">7. Four MMPs over an affine base</a>
     <ul class="toc">
       <li><a href="#affine-flip-1">7.1 A flip the package finds by itself</a></li>
@@ -184,10 +232,24 @@ says where the join is.</p>
       <li><a href="#nontoric-3">10.3 A divisorial contraction of a quadric cone</a></li>
     </ul></li>
   <li><a href="#flip-first">11. A flip that is not the last step</a></li>
+</ul>
+
+<p class="tocpart"><a href="#about"><b>About these runs</b></a></p>
+
+<ul class="toc">
   <li><a href="#cost">Cost</a> &middot; <a href="#reproducing">How to repeat these runs</a> &middot; <a href="#scope">What is not here</a></li>
 </ul>
 
-<h2 id="p3">1. Projective space</h2>
+<h2 class="part paper" id="part-paper">Part I.  In the paper</h2>
+
+<p>Examples 1 to 6.  $X$ is projective over a field, as in the paper, and the
+code implements Algorithms 1 to 5 of the paper.  In a few places it reaches
+the paper's answer by another computation &mdash; it tests the candidates for
+the nef threshold in a different order, for one.  Those places are listed in
+section 1 of
+<a href="https://github.com/takehikoyasuda/Coding_MMP/blob/main/docs/BEYOND-THE-PAPER.md"><code>docs/BEYOND-THE-PAPER.md</code></a>.</p>
+
+<h2 id="p3">1. Projective space <span class="scope paper">In the paper</span></h2>
 
 <p>Here $X = \PP^3$ and $K_X = -4H$, where $H$ is the hyperplane class.  The
 example asks three questions.</p>
@@ -209,7 +271,7 @@ one step, at a $K$-negative fibration.</p>
 
 @@session 01-projective-space | nefTest#"nef" ; thresholdTest#"threshold" ; contraction#"contractionType" ; contraction#"targetDimension" ; mmp#"terminationType" ; mmp#"numberOfSteps"@@
 
-<h2 id="quintic">2. A quintic threefold</h2>
+<h2 id="quintic">2. A quintic threefold <span class="scope paper">In the paper</span></h2>
 
 <p>$X$ is a smooth quintic in $\PP^4$.  By adjunction $K_X = (5-5)H = 0$.</p>
 
@@ -219,7 +281,7 @@ minimal model.  The driver stops after zero steps.</p>
 
 @@session 02-quintic | nefTest#"nef" ; nefTest#"iteration" ; mmp#"terminationType" ; mmp#"numberOfSteps"@@
 
-<h2 id="segre">3. The Segre threefold</h2>
+<h2 id="segre">3. The Segre threefold <span class="scope paper">In the paper</span></h2>
 
 <p>$X = \PP^1 \times \PP^2$, embedded in $\PP^5$ by the Segre map.  So $R$ is
 the quotient by the $2 \times 2$ minors of a $2 \times 3$ matrix of
@@ -241,7 +303,7 @@ Example&nbsp;4 is the same $X$ with a map whose fibres are not connected.</p>
 
 @@session 03-segre-fibration | canonicalNefThreshold(X,1) ; contraction#"contractionType" ; contraction#"dimensionDrop" ; contraction#"steinFactorizationType" ; contraction#"steinHomData"#"certifiedBound"@@
 
-<h2 id="disconnected">4. A map with disconnected fibres</h2>
+<h2 id="disconnected">4. A map with disconnected fibres <span class="scope paper">In the paper</span></h2>
 
 <p>Stein factorization writes a map $f : Y \to W$ as $f = g \circ h$, where $h$
 has connected fibres and $g$ is finite.  In examples&nbsp;3 and&nbsp;5 the
@@ -273,7 +335,7 @@ means $g$ is not an isomorphism.</p>
 
 @@session 04-disconnected-fibres | #decompose generalFibre ; #decompose branchFibre ; steinData#"certifiedBound" ; dim(steinAlgebra#"ring") - 1 ; typeData#"dimensionDrop" ; rank(steinAlgebra#"strandAsAModule")@@
 
-<h2 id="blowup-line">5. Blowing up a line, and a two-step MMP</h2>
+<h2 id="blowup-line">5. Blowing up a line, and a two-step MMP <span class="scope paper">In the paper</span></h2>
 
 <p>This section does two things in succession, and they are given different
 inputs.  The first is the Stein factorization and the smallness test, which
@@ -333,7 +395,7 @@ finds every step, contractions included.</p>
 
 @@session 05-blowup-of-a-line | steinData#"certifiedBound" ; dim(steinAlgebra#"ring") - 1 ; degreeLength(steinAlgebra#"ring") ; smallness#"exceptionalCodimension" ; odpSmallness#"exceptionalCodimension" ; blowupStep#"stepType" ; mmp#"numberOfSteps"@@
 
-<h2 id="flip">6. A toric flip</h2>
+<h2 id="flip">6. A toric flip <span class="scope paper">In the paper</span></h2>
 
 <p>Take four rays in $N = \ZZ^3$:</p>
 
@@ -380,7 +442,45 @@ step, this is a flipping step.</p>
 
 @@session 06-toric-flip | flipModel#"relativeModelType" ; flipModel#"isIdentity" ; inverseModel#"baseLocusCertified" ; flippingStep#"stepType"@@
 
-<h2 id="affine-flip">7. Four MMPs over an affine base</h2>
+<h2 class="part beyond" id="part-beyond">Part II.  Beyond the paper &mdash; experimental</h2>
+
+<div class="beyond-note">
+<p><b>These examples are not an implementation of the paper.</b>  The paper
+treats a threefold $X$ that is projective over a field.  In Examples 7 to 11,
+$X$ is projective over an affine variety $\Spec R_0$: some of the variables of
+$R$ have degree zero.  The paper does not treat that setting.</p>
+
+<p>The mathematics of this part, and not only the code, was worked out with AI
+systems, at the author's direction.  The arguments are in the comments of the
+code and in <code>docs/</code>.  They are checked by computation: the examples
+below compare what they compute with varieties that are known in advance.
+They have not been refereed, and the author has not verified them in
+detail.</p>
+</div>
+
+<p>Three things differ from the paper in every example of this part.</p>
+
+<ul>
+  <li><b>The Stein factorization of the paper (Algorithm 2) is not run.</b>
+  The target of a contraction is found in one of two ways.  When the linear
+  system at the threshold has one generator over $R_0$, the contraction is the
+  structure morphism $X \to \Spec R_0$.  Otherwise the target is $\Proj$ of
+  the $R_0$-algebra that the sections generate, and the package certifies that
+  the morphism onto it is birational and that it is normal.  Zariski's main
+  theorem then makes the Stein factorization trivial.</li>
+  <li><b>The paper's nefness test is used where the paper does not prove
+  it.</b>  Proposition 3.1 of the paper, with its multiples $6$ and $7$, is
+  stated for a projective variety.  The code uses the same multiples over an
+  affine base.  It also reads non-nefness from a curve in a fibre on which the
+  divisor has negative degree.</li>
+  <li><b>The steps come back as graded rings</b>, not as the graph morphisms
+  of the paper's Algorithm 5.</li>
+</ul>
+
+<p>Example 11 differs in one more way, which is described there.
+<a href="https://github.com/takehikoyasuda/Coding_MMP/blob/main/docs/BEYOND-THE-PAPER.md"><code>docs/BEYOND-THE-PAPER.md</code></a> has the full list.</p>
+
+<h2 id="affine-flip">7. Four MMPs over an affine base <span class="scope beyond">Beyond the paper &middot; experimental</span></h2>
 
 <p>This session runs the MMP four times, on four unrelated threefolds, one
 per subsection below.  Each is projective over an affine base rather than over a
@@ -456,9 +556,14 @@ middle variety is neither the base nor a point, so it is built as $\Proj$ over
 $\Spec R_0$ of the algebra the sections generate, and its Stein factorization is
 certified trivial rather than computed.</p>
 
+<p class="differs"><b>Beyond the paper.</b>  The contractions of 7.1, 7.2 and 7.3 and the last one of 7.4 are the
+structure morphism $X \to \Spec R_0$.  The first contraction of 7.4 goes
+onto a target built from the sections, with the two certificates.  The flips
+of 7.1 and 7.3 are the paper's Algorithm 4 run over the affine base.</p>
+
 @@session 07-affine-base-flip | indexData#"index" ; nefData#"nef" ; contraction#"contractionType" ; contraction#"steinFactorizationType" ; smallness#"isSmall" ; smallness#"exceptionalCodimension" ; mmp#"terminationType" ; sameRing(Z, groundTruthZ) ; blowupSmallness#"isSmall" ; blowupMMP#"terminationType" ; mmp3#"terminationType" ; twoStepContraction#"contractionType" ; twoStepMMP#"terminationType" ; twoStepMMP#"numberOfSteps"@@
 
-<h2 id="three-step">8. An MMP three steps long</h2>
+<h2 id="three-step">8. An MMP three steps long <span class="scope beyond">Beyond the paper &middot; experimental</span></h2>
 
 <p>The threefold is $X = S_3 \times \AA^1$, projective over the affine base
 $\AA^3 = \AA^2 \times \AA^1$, where $S_3$ is $\AA^2$ blown up three times, each
@@ -492,9 +597,13 @@ of $k[a,b,c,t]$ &mdash; and everything after that is computed from the ring.  Th
 factor $\AA^1$ rather than $\PP^1$ keeps the structure morphism birational,
 which is what makes each threshold one intersection number on a fibre curve.</p>
 
+<p class="differs"><b>Beyond the paper.</b>  The first two contractions go onto targets built from the sections, with
+the two certificates, and the third is the structure morphism.  The paper's
+Stein factorization is not run in any of the three.</p>
+
 @@session 08-three-step-program | (canonicalIndexData X)#"index" ; (canonicalNefData(X, 1))#"nef" ; canonicalNefThreshold(X, 1) ; contraction#"contractionType" ; contraction#"steinFactorizationType" ; smallness#"isSmall" ; smallness#"exceptionalDimension" ; mmp#"terminationType" ; mmp#"numberOfSteps" ; (mmp#"finalNefData")#"witnessType" ; sameRing(mmp#"steps"#0#"nextRing", groundTruthY) ; sameRing(mmp#"steps"#1#"nextRing", groundTruthZ)@@
 
-<h2 id="flip-program">9. Three steps ending in a flip</h2>
+<h2 id="flip-program">9. Three steps ending in a flip <span class="scope beyond">Beyond the paper &middot; experimental</span></h2>
 
 <p>The base is Example 7's first row: $\Spec R_0$ is not $\QQ$-Gorenstein, and the flipping side $Y$ of Example 6's four rays has one
 $\tfrac12(1,1,1)$ point, the cone
@@ -534,9 +643,13 @@ than as fan data.  All three models the MMP produces are checked against
 ground truth by a degree-preserving relabelling, and the last two are Example
 7's $Y$ and $Z$.</p>
 
+<p class="differs"><b>Beyond the paper.</b>  The two divisorial contractions go onto targets built from the sections,
+with the two certificates.  The flipping contraction is the structure
+morphism, and the flip is the paper's Algorithm 4 run over the affine base.</p>
+
 @@session 09-three-step-flip | (canonicalIndexData X)#"index" ; (canonicalNefData(X, 1))#"nef" ; mmp#"terminationType" ; mmp#"numberOfSteps" ; contraction#"threshold" ; contraction#"contractionType" ; contraction#"steinFactorizationType" ; flipContraction#"steinFactorizationType" ; (canonicalIndexData flippingSource)#"index" ; (canonicalIndexData finalRing)#"index" ; (canonicalNefData(finalRing, 1))#"nef" ; (mmp#"finalNefData")#"witnessType" ; sameRing(mmp#"steps"#0#"nextRing", groundTruthX1) ; sameRing(mmp#"steps"#1#"nextRing", groundTruthY) ; sameRing(finalRing, groundTruthZ)@@
 
-<h2 id="nontoric">10. Three MMPs that are not toric</h2>
+<h2 id="nontoric">10. Three MMPs that are not toric <span class="scope beyond">Beyond the paper &middot; experimental</span></h2>
 
 <p>Every MMP above that runs over an affine base starts from a toric variety.
 The package does not use that.  Here it is given three threefolds that are not
@@ -626,9 +739,12 @@ double point.</p>
 these values, the intersection numbers included, and runs the first flip once
 more with $t^3$ in place of $t^2$.</p>
 
+<p class="differs"><b>Beyond the paper.</b>  Every contraction here is the structure morphism $X \to \Spec R_0$, and
+the two flips are the paper's Algorithm 4 run over the affine base.</p>
+
 @@session 10-nontoric-flips | (canonicalIndexData Y)#"index" ; (canonicalNefData(Y, 2))#"nef" ; mmp#"terminationType" ; apply(mmp#"steps", r -> r#"stepType") ; (mmp#"steps"#0#"contractionSmallnessData")#"exceptionalDimension" ; (canonicalIndexData Z)#"index" ; (canonicalNefData(Z, 1))#"nef" ; singularPoints Z == 1 ; sameOverBase(Z, groundTruthZ) ; (canonicalIndexData Y3)#"index" ; apply(mmp3#"steps", r -> r#"stepType") ; sameOverBase(Z3, groundTruthZ3) ; apply(blowupMMP#"steps", r -> r#"stepType") ; blowupMMP#"terminationType"@@
 
-<h2 id="flip-first">11. A flip that is not the last step</h2>
+<h2 id="flip-first">11. A flip that is not the last step <span class="scope beyond">Beyond the paper &middot; experimental</span></h2>
 
 <p>In every example above that has a flip, the flip ends the MMP.  The flipping
 contraction there is the structure morphism $X \to \Spec R_0$, and the flip is
@@ -714,7 +830,21 @@ exchanges them, so a comparison allowed to move the base cannot.  The
 regression <code>tests/flip-then-divisorial-mmp.m2</code> asserts all of this
 and the intersection numbers as well.</p>
 
+<p class="differs"><b>Beyond the paper.</b>  This example has the three differences of this part and one more.  The
+flip is the relative canonical model of $T$, and $T$ is projective over
+$\Spec R_0$ and not over a field, so the two tests of the paper's
+Algorithm 4 are applied on the cone over $T$.  The flip is then
+handed on as $\Proj$ of $R_0[J_e]$, the $R_0$-algebra generated by one
+graded piece of $J$, and this is accepted only if that ring is normal.
+<b>That construction and its normality test are not in the paper, and it
+is not proved that they succeed for some multiple of $K_T$</b>: Proposition
+6.8 of the paper proves termination for the first two tests only.  If they
+failed, the package would stop without an answer; it would not return a
+wrong model.  Here they succeed at the first multiple.</p>
+
 @@session 11-flip-then-divisorial | (canonicalIndexData X)#"index" ; (canonicalNefData(X, 2))#"nef" ; mmp#"terminationType" ; apply(mmp#"steps", r -> r#"stepType") ; apply(mmp#"steps", r -> r#"contractionIsSmall") ; flipStep#"contractionIsStructureMorphism" ; sameOverBase(T, groundTruthT) ; (canonicalIndexData(T, CanonicalIndexSearchLimit => 3))#"conclusive" ; flipModel#"relativeModelType" ; (flipStep#"inverseRelativeModelData")#"baseLocusCertified" ; sameOverBase(flipped, groundTruthFlip) ; sameOverBase(finalRing, smallResolution) ; sameOverBase(finalRing, otherSmallResolution) ; apply(mirrorMMP#"steps", r -> r#"stepType") ; sameOverBase(mirrorMMP#"finalRing", otherSmallResolution) ; sameOverBase(mirrorMMP#"finalRing", smallResolution)@@
+
+<h2 class="part about" id="about">About these runs</h2>
 
 <h2 id="cost">Cost</h2>
 
@@ -724,12 +854,14 @@ run that built this page.</p>
 
 <table class="runs">
   <tr><th>Example</th><th>Script</th><th>Wall time</th></tr>
+  <tr><th class="group" colspan="3">Part I.  In the paper</th></tr>
   <tr><td>1. Projective space</td><td><code>01-projective-space.m2</code></td><td class="n">@@seconds 01-projective-space@@ s</td></tr>
   <tr><td>2. Quintic threefold</td><td><code>02-quintic.m2</code></td><td class="n">@@seconds 02-quintic@@ s</td></tr>
   <tr><td>3. Segre threefold</td><td><code>03-segre-fibration.m2</code></td><td class="n">@@seconds 03-segre-fibration@@ s</td></tr>
   <tr><td>4. Disconnected fibres</td><td><code>04-disconnected-fibres.m2</code></td><td class="n">@@seconds 04-disconnected-fibres@@ s</td></tr>
   <tr><td>5. Blow up of a line</td><td><code>05-blowup-of-a-line.m2</code></td><td class="n">@@seconds 05-blowup-of-a-line@@ s</td></tr>
   <tr><td>6. Toric flip</td><td><code>06-toric-flip.m2</code></td><td class="n">@@seconds 06-toric-flip@@ s</td></tr>
+  <tr><th class="group" colspan="3">Part II.  Beyond the paper &mdash; experimental</th></tr>
   <tr><td>7. Four MMPs over an affine base</td><td><code>07-affine-base-flip.m2</code></td><td class="n">@@seconds 07-affine-base-flip@@ s</td></tr>
   <tr><td>8. A three-step MMP</td><td><code>08-three-step-program.m2</code></td><td class="n">@@seconds 08-three-step-program@@ s</td></tr>
   <tr><td>9. Three steps ending in a flip</td><td><code>09-three-step-flip.m2</code></td><td class="n">@@seconds 09-three-step-flip@@ s</td></tr>
