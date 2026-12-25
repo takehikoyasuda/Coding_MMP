@@ -110,7 +110,7 @@
       ul.toc { list-style: none; padding-left: 0; }
       ul.toc li { margin: .25em 0; }
       ul.toc ul.toc { padding-left: 1.5em; margin: .2em 0; font-size: 95%; }
-      /* The page is in two parts: what is in the paper, and what goes beyond
+      /* The page is in two parts: what is in the paper's setting, and what goes beyond
          it.  The part headings, the label on every example and the notes in
          Part II all carry the same two colours, so that a reader who lands in
          the middle of the page can tell which part it is. */
@@ -148,9 +148,10 @@ the Macaulay2 session that computes it.</p>
 paper is <a href="https://arxiv.org/abs/2603.13703">arXiv:2603.13703</a>.</p>
 
 <table class="parts">
-  <tr><td class="paper"><a href="#part-paper"><b>Part I.  In the paper</b></a><br>Examples 1 to 6</td>
-      <td>$X$ is projective over a field.  The algorithms and their proofs
-      are in the paper, and the code implements them.</td></tr>
+  <tr><td class="paper"><a href="#part-paper"><b>Part I.  In the paper's setting</b></a><br>Examples 1 to 6</td>
+      <td>$X$ is projective over a field, which is the setting of the paper.
+      The algorithms and their proofs are in the paper, and the code
+      implements them.  The examples themselves are not in the paper.</td></tr>
   <tr><td class="beyond"><a href="#part-beyond"><b>Part II.  Beyond the paper</b></a><br>experimental<br>Examples 7 to 11</td>
       <td>$X$ is projective over an affine base.  The paper does not treat
       this.  The mathematics was worked out with AI systems and is checked by
@@ -200,8 +201,8 @@ says where the join is.</p>
 
 <h2 id="contents">Contents</h2>
 
-<p class="tocpart"><a href="#part-paper"><b>Part I.  In the paper</b></a>
-<span class="scope paper">In the paper</span></p>
+<p class="tocpart"><a href="#part-paper"><b>Part I.  In the paper's setting</b></a>
+<span class="scope paper">Paper's setting</span></p>
 
 <ul class="toc">
   <li><a href="#p3">1. Projective space</a></li>
@@ -240,16 +241,19 @@ says where the join is.</p>
   <li><a href="#cost">Cost</a> &middot; <a href="#reproducing">How to repeat these runs</a> &middot; <a href="#scope">What is not here</a></li>
 </ul>
 
-<h2 class="part paper" id="part-paper">Part I.  In the paper</h2>
+<h2 class="part paper" id="part-paper">Part I.  In the paper's setting</h2>
 
 <p>Examples 1 to 6.  $X$ is projective over a field, as in the paper, and the
-code implements Algorithms 1 to 5 of the paper.  In a few places it reaches
+code implements Algorithms 1 to 5 of the paper.  The examples themselves are
+not taken from the paper, which has no worked examples; what the label says
+is that they are computed by the paper's algorithms in the paper's setting.
+In a few places it reaches
 the paper's answer by another computation &mdash; it tests the candidates for
 the nef threshold in a different order, for one.  Those places are listed in
 section 1 of
 <a href="https://github.com/takehikoyasuda/Coding_MMP/blob/main/docs/BEYOND-THE-PAPER.md"><code>docs/BEYOND-THE-PAPER.md</code></a>.</p>
 
-<h2 id="p3">1. Projective space <span class="scope paper">In the paper</span></h2>
+<h2 id="p3">1. Projective space <span class="scope paper">Paper's setting</span></h2>
 
 <p>Here $X = \PP^3$ and $K_X = -4H$, where $H$ is the hyperplane class.  The
 example asks three questions.</p>
@@ -271,7 +275,7 @@ one step, at a $K$-negative fibration.</p>
 
 @@session 01-projective-space | nefTest#"nef" ; thresholdTest#"threshold" ; contraction#"contractionType" ; contraction#"targetDimension" ; mmp#"terminationType" ; mmp#"numberOfSteps"@@
 
-<h2 id="quintic">2. A quintic threefold <span class="scope paper">In the paper</span></h2>
+<h2 id="quintic">2. A quintic threefold <span class="scope paper">Paper's setting</span></h2>
 
 <p>$X$ is a smooth quintic in $\PP^4$.  By adjunction $K_X = (5-5)H = 0$.</p>
 
@@ -281,7 +285,7 @@ minimal model.  The driver stops after zero steps.</p>
 
 @@session 02-quintic | nefTest#"nef" ; nefTest#"iteration" ; mmp#"terminationType" ; mmp#"numberOfSteps"@@
 
-<h2 id="segre">3. The Segre threefold <span class="scope paper">In the paper</span></h2>
+<h2 id="segre">3. The Segre threefold <span class="scope paper">Paper's setting</span></h2>
 
 <p>$X = \PP^1 \times \PP^2$, embedded in $\PP^5$ by the Segre map.  So $R$ is
 the quotient by the $2 \times 2$ minors of a $2 \times 3$ matrix of
@@ -303,7 +307,7 @@ Example&nbsp;4 is the same $X$ with a map whose fibres are not connected.</p>
 
 @@session 03-segre-fibration | canonicalNefThreshold(X,1) ; contraction#"contractionType" ; contraction#"dimensionDrop" ; contraction#"steinFactorizationType" ; contraction#"steinHomData"#"certifiedBound"@@
 
-<h2 id="disconnected">4. A map with disconnected fibres <span class="scope paper">In the paper</span></h2>
+<h2 id="disconnected">4. A map with disconnected fibres <span class="scope paper">Paper's setting</span></h2>
 
 <p>Stein factorization writes a map $f : Y \to W$ as $f = g \circ h$, where $h$
 has connected fibres and $g$ is finite.  In examples&nbsp;3 and&nbsp;5 the
@@ -335,7 +339,7 @@ means $g$ is not an isomorphism.</p>
 
 @@session 04-disconnected-fibres | #decompose generalFibre ; #decompose branchFibre ; steinData#"certifiedBound" ; dim(steinAlgebra#"ring") - 1 ; typeData#"dimensionDrop" ; rank(steinAlgebra#"strandAsAModule")@@
 
-<h2 id="blowup-line">5. Blowing up a line, and a two-step MMP <span class="scope paper">In the paper</span></h2>
+<h2 id="blowup-line">5. Blowing up a line, and a two-step MMP <span class="scope paper">Paper's setting</span></h2>
 
 <p>This section does two things in succession, and they are given different
 inputs.  The first is the Stein factorization and the smallness test, which
@@ -395,7 +399,7 @@ finds every step, contractions included.</p>
 
 @@session 05-blowup-of-a-line | steinData#"certifiedBound" ; dim(steinAlgebra#"ring") - 1 ; degreeLength(steinAlgebra#"ring") ; smallness#"exceptionalCodimension" ; odpSmallness#"exceptionalCodimension" ; blowupStep#"stepType" ; mmp#"numberOfSteps"@@
 
-<h2 id="flip">6. A toric flip <span class="scope paper">In the paper</span></h2>
+<h2 id="flip">6. A toric flip <span class="scope paper">Paper's setting</span></h2>
 
 <p>Take four rays in $N = \ZZ^3$:</p>
 
@@ -854,7 +858,7 @@ run that built this page.</p>
 
 <table class="runs">
   <tr><th>Example</th><th>Script</th><th>Wall time</th></tr>
-  <tr><th class="group" colspan="3">Part I.  In the paper</th></tr>
+  <tr><th class="group" colspan="3">Part I.  In the paper's setting</th></tr>
   <tr><td>1. Projective space</td><td><code>01-projective-space.m2</code></td><td class="n">@@seconds 01-projective-space@@ s</td></tr>
   <tr><td>2. Quintic threefold</td><td><code>02-quintic.m2</code></td><td class="n">@@seconds 02-quintic@@ s</td></tr>
   <tr><td>3. Segre threefold</td><td><code>03-segre-fibration.m2</code></td><td class="n">@@seconds 03-segre-fibration@@ s</td></tr>

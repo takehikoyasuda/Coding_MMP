@@ -10,14 +10,14 @@ the top-level MMP driver. The paper itself is available on arXiv
 repository. Numbered results are cited by their v3 numbering; earlier versions
 number some of them differently.
 
-### What is in the paper and what goes beyond it
+### What implements the paper and what goes beyond it
 
 Part of this repository implements the paper.  Part of it goes beyond the
 paper and is experimental.
 
 | Worked examples | Input | Status |
 | --- | --- | --- |
-| 1 to 6 | `X` projective over a field | **In the paper.**  Algorithms 1 to 5, proved there. |
+| 1 to 6 | `X` projective over a field | **The paper's setting.**  Computed by Algorithms 1 to 5 of the paper.  The examples themselves are not in the paper. |
 | 7 to 10 | `X` projective over an affine base | **Beyond the paper, experimental.**  The paper's algorithms carried over to a setting the paper does not treat. |
 | 11 | the same, with a flip that is not the last step | **Beyond the paper, experimental.**  Uses one construction that is not in the paper and whose termination is not proved. |
 

@@ -4874,7 +4874,7 @@ Node
       model, and iterate these operations until it reaches a minimal model or
       a $K_X$-negative fibration.
 
-      {\bf What is in the paper and what goes beyond it.}  For
+      {\bf What implements the paper and what goes beyond it.}  For
       $X = \operatorname{Proj} R$ projective over a field, which is the
       setting of the paper, the package implements Algorithms 1 to 5 of the
       paper.  Two things go beyond the paper and are experimental: an input

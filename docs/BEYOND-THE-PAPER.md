@@ -1,4 +1,4 @@
-# What is in the paper and what goes beyond it
+# What implements the paper and what goes beyond it
 
 The paper is Takehiko Yasuda, *An algorithm for the minimal model program in
 dimension three* ([arXiv:2603.13703](https://arxiv.org/abs/2603.13703)).  Its
@@ -12,7 +12,7 @@ does something the paper does not say.
 
 | Part | Input | Where the mathematics is | Worked examples | Status |
 | --- | --- | --- | --- | --- |
-| **In the paper** | `X` projective over a field | Algorithms 1 to 5 of the paper, proved there | 1 to 6 | implementation of the paper; section 1 lists where it takes another route to the same answer |
+| **The paper's setting** | `X` projective over a field | Algorithms 1 to 5 of the paper, proved there | 1 to 6 | implementation of the paper; section 1 lists where it takes another route to the same answer |
 | **Beyond the paper: the relative setting** | `X` projective over an affine variety `Spec R_0` | the paper's algorithms, carried over with the changes of section 2; not in the paper | 7 to 10 | experimental |
 | **Beyond the paper: a flip that is not the last step** | the same, with a flipping contraction onto a target that is not the base | section 3; one construction is not in the paper and its termination is not proved | 11 | experimental |
 | **Beyond the paper: multigraded input** | `X` given by a multigraded ring | section 4 | none; regression tests only | experimental |
@@ -23,8 +23,9 @@ All the code in this repository was written by AI systems, including the part
 that implements the paper; see "Use of AI" in the [README](../README.md).  The
 difference between the two parts is where the mathematics comes from.
 
-- **In the paper.**  What is computed, and why it is the right thing to
-  compute, is in the paper.  The code is an implementation of it.
+- **The paper's setting.**  What is computed, and why it is the right thing
+  to compute, is in the paper.  The code is an implementation of it.  The
+  worked examples themselves are not in the paper, which has none.
 - **Beyond the paper.**  The mathematics was also worked out with AI systems,
   at the author's direction.  The arguments are written in the comments of
   `MMPComputation.m2` and in

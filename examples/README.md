@@ -4,11 +4,12 @@ The minimal model programs these packages run to completion, kept as real
 Macaulay2 sessions and published at
 <https://takehikoyasuda.github.io/Coding_MMP/examples.html>.
 
-The page is in two parts.  Part I is in the paper.  Part II goes beyond the
-paper and is experimental; [`docs/BEYOND-THE-PAPER.md`](../docs/BEYOND-THE-PAPER.md)
+The page is in two parts.  Part I is in the paper's setting and is computed
+by the paper's algorithms; the examples themselves are not in the paper.
+Part II goes beyond the paper and is experimental; [`docs/BEYOND-THE-PAPER.md`](../docs/BEYOND-THE-PAPER.md)
 lists every difference from the paper.
 
-**Part I. In the paper**: `X` projective over a field.
+**Part I. In the paper's setting**: `X` projective over a field.
 
 | File | What it computes |
 | --- | --- |
