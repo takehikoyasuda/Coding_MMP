@@ -180,6 +180,13 @@ assert(apply(steps, r -> r#"stepType")
     == {"divisorial","divisorial","divisorial"});
 assert(all(steps, r -> r#"stepTypeConclusive"));
 assert(all(steps, r -> not r#"contractionIsSmall"));
+-- Each step contracts a surface, and the record has to say so at every step
+-- and not only at the first, which is asserted above.  At the second it once
+-- said "dimension 3": one of the charts of affineTargetSmallnessInternal came
+-- from the representatives a, b, of degree zero, and such a chart used to
+-- report all of X.  The verdict "divisorial" was right all the same.
+assert(all(steps,
+    r -> (r#"contractionSmallnessData")#"exceptionalDimension" == 2));
 
 -- The first two contractions go to intermediate targets the driver builds, and
 -- only the last one is the structure morphism to the affine base.  That is

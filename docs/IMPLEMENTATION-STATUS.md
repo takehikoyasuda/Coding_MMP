@@ -4,10 +4,14 @@ Baseline recorded on 2026-08-12 with Macaulay2 1.26.06.
 
 ## Pinned sources
 
-| Component | Commit | Upstream branch at import |
-| --- | --- | --- |
-| `SteinFactorizationM2` | `321135a` | `fix/paper-stein-graph` |
-| `flip-computation` | `ddfe5b9` | `fix/m2-1.26-weil-divisors` |
+| Component | Commit at import | Upstream branch at import | Pinned now |
+| --- | --- | --- | --- |
+| `SteinFactorizationM2` | `321135a` | `fix/paper-stein-graph` | `1bd65c4` on `main` |
+| `flip-computation` | `ddfe5b9` | `fix/m2-1.26-weil-divisors` | `e4e9ac1` on `main` |
+
+Both import branches have since been merged into their repository's `main`,
+which is what the submodules follow.  The last column is as of 2026-12-20;
+`make status` prints the commits a checkout actually has.
 
 The paper itself (Takehiko Yasuda, *An algorithm for the minimal model
 program in dimension three*, [arXiv:2603.13703](https://arxiv.org/abs/2603.13703))
@@ -18,7 +22,8 @@ The source repositories had the following local state at import time:
 
 - the imported Stein and flip source trees had no uncommitted files;
 - the original Stein source was on `codex/manual-revision-independent`; the
-  corrected graph implementation now lives on `fix/paper-stein-graph`.
+  corrected graph implementation was developed on `fix/paper-stein-graph` and
+  has since been merged into `main`.
 
 ## Paper-to-code map
 
@@ -35,23 +40,27 @@ The source repositories had the following local state at import time:
 | Extremal contraction | `canonicalContractionAtThresholdData`, `canonicalContractionData` | initial implementation; P3 point and Segre P1xP2 fibre contractions pass |
 | Contraction type | `contractionTypeData` and classification fields on contraction results | P3/point and Segre are fibre type; blow-up of a line is birational |
 | Graph representation | `mmpGraphMorphism`, `GraphMorphism` | complete-linear-system, Stein contraction, and relative-model graphs share one representation |
-| Relative canonical model | `relativeCanonicalModelFromBaseData`, `relativeCanonicalModelData` | P3 identity and projective toric flip regressions pass |
+| Relative canonical model | `relativeCanonicalModelFromBaseData`, `relativeCanonicalModelData` | P3 identity and projective toric flip regressions pass; over a target that is itself projective over an affine base the model is a certified diagonal of the canonical blow-up (see below) |
 | Relative-model isomorphism | `relativeCanonicalModelIsomorphismData` | certified by the saturated non-locally-free locus of the canonical blow-up ideal |
-| Inverse relative-model rational map | `relativeModelInverseRationalMapData` | explicit Segre/Rees coordinates; toric flip equations and base locus certified |
+| Inverse relative-model rational map | `relativeModelInverseRationalMapData` | explicit Segre/Rees coordinates; toric flip equations and base locus certified; over a target projective over an affine base, the model's own generating sections with the same base-locus certificate |
 | Weighted relative-model graph | `b2mDiagonalData`, `b2mToGraphMorphism` | skew Rees degrees use an interior positive diagonal; weighted toric flip passes end to end |
-| Contraction smallness | `contractionGraphSmallnessData`, `contractionSmallnessData` | exterior-power criterion audited; blow-up divisor, ODP small resolution, and identity regressions pass |
+| Contraction smallness | `contractionGraphSmallnessData`, `contractionSmallnessData` | exterior-power criterion audited; blow-up divisor, ODP small resolution, and identity regressions pass; onto an intermediate target over an affine base the relative differentials are read chart by chart (see below) |
 | MMP step records | `mmpStepRecordData` | graph-preserving divisorial/flipping/mixed records with automatic smallness |
-| Top-level threefold MMP loop | `threefoldMMPData` | P3 K-negative-fibration, quintic minimal-model, and certified Bl_L(P3) birational-continuation regressions pass; over an affine base it finds and carries out a flip from the ring alone, runs a three-step program of divisorial contractions through two intermediate targets it builds itself, and runs a three-step program whose last step is a flip |
-| Affine base, `R_0` not a field | `affineBaseRingInternal`, `affineBaseIrrelevantIdealInternal`, `dropIrrelevantComponentsInternal`, `mmpIsCartierInternal`, `affineContractionSmallnessInternal`, `affineExceptionalIdealInternal`, `affineFibreCurvesInternal`, `affineNegativeCurveShortcutInternal`, `affineTargetPresentationInternal`, `affineRelativeModelRingInternal` | see below |
+| Top-level threefold MMP loop | `threefoldMMPData` | P3 K-negative-fibration, quintic minimal-model, and certified Bl_L(P3) birational-continuation regressions pass; over an affine base it finds and carries out a flip from the ring alone, runs a three-step program of divisorial contractions through two intermediate targets it builds itself, runs a three-step program whose last step is a flip, carries out flips and a divisorial contraction of threefolds that are not toric, and carries out a flip onto an intermediate target and goes on to the step after it |
+| Affine base, `R_0` not a field | `affineBaseRingInternal`, `affineBaseIrrelevantIdealInternal`, `dropIrrelevantComponentsInternal`, `mmpIsCartierInternal`, `affineContractionSmallnessInternal`, `affineExceptionalIdealInternal`, `affineFibreCurvesInternal`, `affineNegativeCurveShortcutInternal`, `affineTargetPresentationInternal`, `affineRelativeModelRingInternal`, `dropRedundantFibreVariablesInternal`, `affineTargetSmallnessInternal`, `relativeCanonicalModelOverAffineBaseInternal`, `effectiveAnticanonicalDivisorInternal`, `coneReesProjectionInternal`, `diagonalSectionsInternal`, `diagonalRecoversTargetInternal`, `coneIsS2Internal` | see below |
 
 ## The relative setting: `X = Proj R` over the affine `Spec R_0`
 
 Giving an ambient variable degree zero puts its coordinate in `R_0`, and
 `X = Proj R` becomes projective over the affine `Spec R_0` rather than over a
 point.  The standard three-fold flips live there without being compactified
-first.  `references/AlgoMMP/RELATIVE-SETTING-AUDIT.md` audits what the paper's
-statements need; what follows is what the code needed.  Every item is inert
-when `R_0 = k`.
+first.  This setting goes beyond the paper and is experimental;
+[BEYOND-THE-PAPER.md](BEYOND-THE-PAPER.md) lists, in one place, every
+difference from the paper that the items below introduce.  What the paper's
+statements need there is audited in
+`RELATIVE-SETTING-AUDIT.md`, a working note kept with the paper's sources; that
+repository is private, so the note cannot be read from this one.  What follows
+is what the code needed.  Every item is inert when `R_0 = k`.
 
 - **Ghost components.**  Classically the irrelevant ideal `B` is the
   homogeneous maximal ideal, of height `dim R >= 2`, so `V(B)` carries no
@@ -64,13 +73,17 @@ when `R_0 = k`.
   Measured on `Bl_0(A^3)`: the degree-zero sections of `K + 2H` are 4 with the
   ghost and 1 without, and `K + 2H` is trivial there.
 - **Cartier tests.**  `isCartier(D, IsGraded => true)` saturates the
-  non-Cartier locus against `getIrrelevantIdeal(R)`, the homogeneous maximal
-  ideal.  Over an affine base that ideal contains the base coordinates, so the
-  saturation discards the point of `X` over the origin of `Spec R_0` -- where a
-  relative contraction's singularity sits.  `mmpIsCartierInternal` saturates
-  only against `B`, which is the identical answer classically (`B` is generated
-  by variables, so `B` is contained in `m` and
-  `saturate(saturate(J,m),B) = saturate(J,B)`).
+  non-Cartier locus against `getIrrelevantIdeal(R)`, the ideal of the
+  variables of positive degree, which over an affine base is `B`.
+  `mmpIsCartierInternal` saturates against the same ideal after dropping the
+  components of the divisor inside `V(B)`, and gives the same verdict.  This
+  paragraph used to say that `getIrrelevantIdeal` is the homogeneous maximal
+  ideal and that saturating against it made the canonical index of the toric
+  flip's source come back 1.  That was wrong, as a review pass in December 2026
+  showed by running both tests side by side.  The index 1 belongs to the
+  weighted presentation of that source: with a fibre variable of degree two
+  the punctured cone is not a torsor over `X`, and the test, which is a test
+  on the punctured cone, over-reports.  The second Veronese is what fixed it.
 - **The canonical-ideal seed is refused.**  It embeds `omega_R`, which is
   `O_{Spec R}(K)` for the unnormalized divisor, so its degree bookkeeping
   answers about the wrong module.
@@ -104,11 +117,12 @@ when `R_0 = k`.
   degree-one variables, and a degree-zero syzygy exhibiting `u_1 A = u B` puts
   `u/u_1 = A/B` in `Frac(T)`), and the image is checked normal, so Zariski's
   main theorem gives `Phi_* O_X = O` of the image.  Smallness there uses
-  `Omega_{X/T}` rather than the graph, and needs no exterior power: the cone map
-  is a `mu_e` quotient whose fixed locus lies in `V(B)` and is saturated away,
-  and the extension is algebraic, so `Omega` is generically zero and its
-  annihilator cuts out the support.  This is what makes a relative program more
-  than one birational step long.
+  `Omega_{X/T}` rather than the graph, and needs no exterior power: with `R`
+  generated in degree one and representatives of positive degree `e`, the cone
+  map is, where the representatives do not all vanish, an etale `mu_e`-cover
+  followed by a base change of the morphism, and the extension is algebraic,
+  so `Omega` is generically zero and its annihilator cuts out the support.
+  This is what makes a relative program more than one birational step long.
 
 - **Programs three steps long.**  Two steps is the shortest length at which a
   sequence exists at all, and in the two-step input each step is also an end:
@@ -130,15 +144,15 @@ when `R_0 = k`.
 - **A program with a flip in it.**  The three divisorial steps above never ask
   Algorithm 4 for anything: a Q-Gorenstein target is its own relative canonical
   model, so each step's model is the identity.  A program that flips has to be
-  built differently.  The flipping contraction the code can carry out over an
-  affine base is the structure morphism `X -> Spec R_0`, and that is the
-  contraction at the threshold only at relative Picard rank one; a flip onto an
-  intermediate target would ask for the relative canonical model of a base that
-  is itself a `Proj` over `Spec R_0`, where -- as the note on
-  `relativeCanonicalModelFromBaseData` records -- FlipComputation's Rees
-  construction has degree-zero fibre variables and no heft vector exists.  So
-  the flip has to be the last step and the Picard rank has to be spent on
-  divisorial contractions first.
+  built differently.  When this one was built, the only flipping contraction
+  the code could carry out over an affine base was the structure morphism
+  `X -> Spec R_0`, and that is the contraction at the threshold only at
+  relative Picard rank one; a flip onto an intermediate target asks for the
+  relative canonical model of a base that is itself a `Proj` over `Spec R_0`,
+  where FlipComputation's Rees construction has degree-zero fibre variables
+  and no heft vector exists.  So here the flip is the last step and the Picard
+  rank is spent on divisorial contractions first.  The item "A flip that is
+  not the last step" below removes that restriction.
   Over the base of example 7 -- the circuit `v1 + v2 = 2v3 + v4`, whose flipping
   side `Y` carries a `1/2(1,1,1)` point -- add two rays above `Y`: `w = (1,1,-1)`
   interior to that cone, which resolves it, and `w2 = v2 + v4` on a facet of
@@ -163,6 +177,252 @@ when `R_0 = k`.
   its own next iteration was ever the slow one -- every presentation written by
   hand in this repository is the fast one -- which is why the cost appeared only
   once a step had to start from a ring an earlier step had built.
+- **Inputs that are not toric.**  Everything above was measured on toric
+  varieties, and none of it uses that.  The check is a family of flips that are
+  quotients of a hypersurface: `G_m` acts on `A^5` with weights
+  `(1,1,-1,-b,0)`, `V` is `x1*y1 = x2^b*y2 + t^k`, and `Y` and `Z` are `Proj` of
+  the nonpositive and of the nonnegative part of `k[V]`, both over
+  `Spec k[V]_0`.  `Y` has one singular point, `{x1*y1 = x2^b + t^k}/mu_b` with
+  weights `(1,-1,1,0)`: a terminal point of type `cA/b`, which for `k >= 2` is
+  not a quotient singularity, its index-one cover being singular.  `k = 1` is
+  the toric flip with weights `(1,1,-1,-b)` of the items above.  The driver
+  finds the flipping contraction and returns the flip for
+  `(b,k) = (2,2), (2,3), (3,2)`, in about 1.5, 1.5 and 17 seconds, and each
+  output is certified to be the independently built `Z` by a relabelling of its
+  degree-one variables over the same base.  A divisorial step was checked the
+  same way: the blow-up of `xy = z^2 + w^3` at the origin, Mori's contraction
+  of type E4, contracts its quadric cone and stops on the singular Gorenstein
+  point, in about a second.  Computed and asserted: the singular loci, the
+  indices, the thresholds `(b-1)/b`, the intersection numbers `-(b-1)/b` and
+  `b-1` of `K` with the two curves, smoothness of the outputs.  By hand and not
+  computed: that the singular point is the quotient just displayed, and that it
+  is not toric.
+
+  Two things these inputs brought out.  The model to compare with is `Z` in
+  the polarization the relative canonical model comes in, `K_Z = O(b-1)`; for
+  `b = 3` that ring is generated by `x1^2, x1*x2, x2^2`, not by `x1, x2`.  And
+  the relative canonical model came back with a redundant degree-one generator.
+  FlipComputation builds the Rees algebra on the generators `trim` leaves the
+  canonical blow-up ideal, and `trim` is minimal only for a homogeneous ideal
+  of a graded ring, which the coordinate ring of the affine base is not: on
+  `(2,2)` the ideal came back with three generators, one of them
+  `(p_4 + p_5^2)` times another.  The ring was the right one, with a variable
+  too many.  `dropRedundantFibreVariablesInternal` now removes such a variable
+  before the ring is handed on.  On the toric inputs there was none to remove,
+  and their outputs are unchanged.
+
+- **A flip that is not the last step.**  A flip onto an intermediate target:
+  the contraction is `X -> T` with `T = Proj W`, `W_0 = R_0`, `T` is not
+  Q-Gorenstein, and Algorithm 4 has to be run over `T`.  FlipComputation cannot
+  be handed `W` either way.  As a projective base its Rees algebra is bigraded
+  with the base coordinates in bidegree zero, where no heft vector exists; as
+  an affine base it would compute the canonical model of the cone `Spec W` and
+  not of `T`.  `relativeCanonicalModelOverAffineBaseInternal` carries out the
+  same algorithm for `T` and reuses FlipComputation's two tests unchanged.
+  For `m = 1, 2, ...`:
+
+  - `J` is the divisorial ideal of `m*E`, where `E` is effective and
+    `O_T(-E)` is `omega_T` up to a twist by `O_T(1)`.
+  - The Rees algebra of `J` is formed over the cone `Spec W`, with the grading
+    of `W` forgotten, and the irrelevant ideal given to `isSmallProjection`
+    and `isS2Source` is the product ideal `(u_i w_j)` in place of `(u_i)`.
+    The complement of its zero locus is a `G_m^2`-torsor over `Bl_J(T)`, so
+    with that ideal the two tests are Lemma 6.7 and Lemma 6.6 of the paper for
+    `Bl_J(T)`, and their dimension counts come out right untouched.  The
+    replacement decides the answer on the example: at `m = 1` the blow-up of
+    the cone has an exceptional divisor over the vertex locus `V(W_+)`, so
+    with `(u_i)` the test reports "not small", and with the product ideal,
+    which discards that component, "small".
+  - If the blow-up is small and `S_2`, it is the relative canonical model:
+    Lemma 6.6, whose proof needs nothing changed, and the uniqueness of
+    Lemma 6.2.
+  - It is handed on as `Proj` of `R' = R_0[J_e]`, the subalgebra of `W`
+    generated by one graded piece of `J`.  There is no Segre product to take,
+    `R_0` being in degree zero on both sides.  With `d` the largest degree of
+    a generator of `J`, the slope `e = d+1` always embeds the blow-up, since
+    `J_{d+1} = W_1 J_d`.  The slope `e = d` gives a smaller ring -- three
+    fibre coordinates instead of five on the example, and a next step of 3 s
+    instead of 23 s -- and is used only with a certificate that
+    `Proj R' - - > T` is a morphism: the `R'`-module the coordinates of `T`
+    generate is locally cyclic, read off its second exterior power.  The
+    certificate is a condition and not a formality.  On the same target at
+    `m = 2` it fails for the slope `d`, and rightly: the three sections there
+    generate a normal ring whose `Proj` is not the flip but the small
+    resolution `A`, so normality alone would not have caught it.  The slope
+    `d+1` is the one accepted.  The regression asserts both this and the
+    effect of the irrelevant ideal.
+  - `R'` has to be a normal ring and not only have a normal `Proj`, because
+    the package reads sections off the ring.  That is `S_2` on the whole
+    spectrum; `R_1` is free, since `Proj R'` is normal and the localization at
+    `R'_+` is a discrete valuation ring.  `isNormal` would also do, and its
+    Jacobian half costs 25.8 s on the nine-variable presentation where the
+    `S_2` half costs 0.015 s.
+
+  The Q-Gorenstein test is interleaved with these instead of being run first.
+  The driver used to ask `canonicalIndexData` for the index up to 12 before
+  anything else.  On a target none of whose multiples is Cartier that is all
+  cost and no information -- the Cartier test took 0.10, 0.13, 0.17, 0.56, 1.3
+  and 2.7 s at `m = 1, ..., 6` on the example's target, doubling from there,
+  299 s in all -- while the model is the blow-up at `m = 1`.  The test is now
+  kept two multiples ahead of the blow-up, which is enough for the targets of
+  divisorial steps to return before any blow-up is formed, and the model of
+  the example takes 3.5 s.
+
+  The example is over the ordinary double point `p_2 p_3 = p_1 p_4`, the cone
+  `sigma` on `v1 = (1,0,0)`, `v3 = (0,0,1)`, `v4 = (0,1,-1)`,
+  `v5 = (1,1,-2)`.  `X` has the extra ray `v2 = v3 + v4` and the cones
+  `<v1,v2,v3>`, `<v1,v2,v5>`, `<v2,v4,v5>`: one `1/2(1,1,1)` point, index two,
+  relative Picard rank two, and two curves `C1 = <v1,v2>` and `C2 = <v2,v5>`
+  with `K.C = -1/2`, each spanning a flipping ray.  With `H = 3D_4 + 2D_5`
+  the program flips `C1` at `t = 1/2`, contracts `D_2` at `t = 1` and stops on
+  the small resolution `A` of the node; with `H' = 3D_4 + 4D_5` it flips `C2`
+  and stops on the other small resolution.  The second threshold is measured
+  against the polarization the flipped ring carries, `K` plus the pull-back of
+  that of the target, which is `5K + 2H ~ D_4 - D_5`; `K + (5K + 2H)` is
+  `6(K + H/3)`, so it is the threshold `1/3` of the MMP with scaling of `H`,
+  on the same curve.  Every ring the driver produces is
+  compared with the toric answer by a relabelling that fixes the coordinates
+  of the base -- which is what separates the two small resolutions, a symmetry
+  of the node exchanging them.  Measured: 34 s for the first program and 7.5 s
+  for the second.
+
+  One error this input brought out, in the smallness of a contraction onto an
+  intermediate target.  `affineTargetSmallnessInternal` took the support of
+  the relative differentials from one set of section representatives.  Here
+  the representatives came with a common factor: all of them vanish on a
+  divisor where the morphism is perfectly well defined, the differentials
+  computed from them are supported there, and the flipping contraction was
+  reported with a two-dimensional exceptional locus.  The representatives are
+  determined only up to a common multiplier, so several sets are now taken,
+  one for each generator of the colon ideal `(pivot) : (sections)`; the
+  support is computed on the chart where a set has no common zero, the charts
+  are checked to cover `X`, and the answers are intersected.  Every earlier
+  regression gives the verdict it gave before.
+
+  That repair had an error of its own, which a separate review pass over this
+  work found after it was first committed.  When `X` is birational to its
+  base the colon ideal has generators of degree zero, and the representatives
+  such a generator gives lie in `R_0`.  They do not see the cone direction:
+  the differentials they leave have rank one everywhere, and the chart came
+  back as the whole of `X`.  Whether such a generator was reached before the
+  charts covered `X` depended on the order in which Macaulay2 listed them.
+  On the example it was not reached.  It was with the same contraction given
+  by two sections in one order and not in the other, and with the base of the
+  same `X` presented by one redundant generator, where the driver called the
+  flip "mixed" with a three-dimensional exceptional locus; and at the second
+  step of `tests/three-step-relative-mmp.m2` the record said dimension three
+  for a surface, the verdict "divisorial" being right all the same.  The
+  error went one way only: a small contraction could be reported not small,
+  and a contraction that is not small could not be reported small, since the
+  charts used always covered `X`.  A generator of degree zero is now replaced
+  by its products with the fibre coordinates, which lie in the colon ideal,
+  give representatives of degree one, and have between them the chart it had.
+  Both regressions assert the cases that failed, among them the one-section
+  case, where the image is the base and the answer has to be the exceptional
+  locus of the structure morphism, which is computed by another criterion.
+  The function also refuses a ring with a fibre coordinate of degree other
+  than one, for which its argument does not hold; the driver never passed it
+  one.
+
+  The ideal that is blown up is that of an effective divisor `E` with
+  `O(-E)` equal to `omega_T` up to a twist.  The canonical divisor the package
+  computes on the example's target is anti-effective, so there `E = -K`; when
+  `K` has a positive part the code takes `E = div(g) - K` for a homogeneous
+  `g` vanishing on that part.  No program reaches that case by itself, so the
+  regression forces it: it replaces `K` by `K + div(h)` for four sections `h`
+  of `O_T(1)` and checks that the blow-up passes both tests again and that the
+  degree-one sections of the new ideal are `g/h` times the degree-two sections
+  of the old one -- the same diagonal ring, at the slope that always presents
+  the blow-up.
+
+  The arguments above are by hand, and three scripts check what they claim by
+  computation, outside the regressions
+  (`research-log/scripts/flip-over-target-*.m2`).  The toric rings the
+  regression compares against are recomputed with `Polyhedra` alone:
+  generators, fans and divisor classes.  The two tests on the cone are
+  compared with a chart-by-chart computation on the blow-up, on 17 ideals
+  over three targets, where "small and `S_2`", "not small" and "small but not
+  `S_2`" all occur, and they agree every time.  And on 10 ideals,
+  `(J^k)_{ke} = (J_e)^k`; the certificate holds at the slopes `d+1` and `d+2`
+  every time and at the slope `d` only for some; and `S_2` of the ring agrees
+  with `isNormal`.
+
+  Three separate review passes then went through the code and its comments
+  claim by claim, each given the code and not the conclusions, with
+  experiments of their own.  One found the error in the smallness test
+  described above.  The other two found no way for the new algorithm to
+  return a wrong model or a false "Cartier" on a normal target generated in
+  degree one: the two tests on the cone agreed with a chart-by-chart
+  computation on about 200 ideals, three of them over a target that is not
+  toric; the certificate for the smallest slope agreed with an independent
+  one in 549 cases; and the Cartier test agreed with the toric criterion on
+  120 divisors.  They corrected comments, the one on the Cartier test above
+  among them, and they marked one thing as not proved: that some multiplier
+  gives a diagonal ring that is normal at one of the three slopes tried.
+  The paper's Proposition 6.8 covers the two tests on the blow-up and not
+  this.  It holds when the fibres of the blow-up over the base have dimension
+  at most one and `H^1(O) = 0`, which is the case of the example, and a
+  failure makes the function give up, not return a wrong model.
+
+  What is not covered.  The target has to be generated in degree one over the
+  base, which the targets the driver builds are.  And one example is one
+  example: a second input, in which a second flip follows the first, did not
+  get through the contraction of its first step in thirty minutes.
+
+- **Saturation without a heft vector.**  Checking the example above turned up
+  one more thing, and this one is in Macaulay2.  In a polynomial ring that has
+  no heft vector -- which every ambient ring over an affine base is, a variable
+  of degree zero admitting no positive weight -- `saturate` can return an ideal
+  that is not saturated.  The smallest case found: in `QQ[a,x,y]` with degrees
+  `0,1,1` and `I = (a*x-y, x-a*y)`, the product `(a^2-1)*y` lies in `I`, so
+  `a^2-1` lies in `I : y^infinity`, and `saturate(I,y)` comes back as `I`,
+  which has no element of degree zero.
+
+  The cause is one strategy.  For a homogeneous ideal and a homogeneous
+  element of nonzero degree, `saturate` uses Bayer's method: a Groebner basis
+  for a reverse lexicographic order with the element last, each basis element
+  divided by the power of it that divides the element.  That is the saturation
+  when the ideal is homogeneous for the weights the order compares first.
+  Macaulay2 takes those weights from the heft vector, and with none it takes
+  them all to be one, so the order ignores the degrees while the strategy
+  still checks its hypothesis with `isHomogeneous`.  The answer is always
+  contained in the saturation and can be strictly smaller.  Seen on Macaulay2
+  1.26.06; the strategy reads the same in the development sources of December
+  2026, which were read and not run.
+
+  What it touched here was measured by computing both answers at every such
+  call during the regressions: 175 calls in four of the eighteen files, 11
+  with a wrong answer.  Eight of the eleven are inside `minimalPrimes`,
+  reached through WeilDivisors' divisor of an ideal and so through every
+  canonical divisor, and `minimalPrimes` returned the same primes either way.
+  Three are a test's own singular locus, computed in the ambient ring, whose
+  radical was right all the same.  No assertion depended on the difference,
+  and there is a reason for most of that: a quotient ring is not affected at
+  all, every strategy that applies there computing syzygies; and a verdict of
+  the form `saturate(I,B) == 1` comes out right in a polynomial ring too when
+  the positive degrees are all one, the answer never being too large and a
+  power of the element, once in the ideal, being found.  What is exposed is
+  whatever reads the saturated ideal itself -- a dimension, a radical, an
+  equality of two saturations -- in a polynomial ring.  That is how it was
+  noticed: the singular locus of the example's `X`, saturated in the ambient
+  ring, came back with a second component inside `V(B)`.
+
+  The package now installs a strategy of its own for
+  `saturate(Ideal,RingElement)`, ahead of Macaulay2's, which takes over in
+  exactly that case -- polynomial ring, no heft vector, homogeneous ideal,
+  homogeneous element of nonzero degree -- and computes the saturation by
+  iterated quotients, the strategy `saturate` itself ends on in a quotient
+  ring.  It is installed for the whole session, because most of the calls to
+  protect are made by other packages.  Of the three strategies that apply,
+  iterated quotients were also the fastest on those calls, and the four files
+  run in the time they did: 95, 145, 34 and 41 s before, 94, 144, 32 and 40 s
+  after.  `tests/saturation-without-heft.m2` asserts the answers, each
+  certified without `saturate`, and fails on a Macaulay2 that does not consult
+  the strategy.  Two things the strategy cannot do: a call that asks for
+  Bayer's method by name gets it, and `saturate` caches its answer on the
+  ideal, so one saturated before the package was loaded keeps the answer it
+  was given.  The problem has not been reported upstream, and no report is
+  planned (decided 2026-12-25); the strategy stays in the package.
 
 Three things are not done.  The fibre-type case of the above is refused:
 certifying connected fibres there needs the `A`-module version of
@@ -188,10 +448,13 @@ Veronese presentation, where every positive-degree generator has degree one,
 avoids it.
 
 Regressions: `tests/relative-affine-flip-mmp.m2`,
-`tests/three-step-relative-mmp.m2`, `tests/three-step-flip-mmp.m2`.  Worked
-examples:
+`tests/three-step-relative-mmp.m2`, `tests/three-step-flip-mmp.m2`,
+`tests/nontoric-relative-mmp.m2`, `tests/flip-then-divisorial-mmp.m2`,
+`tests/saturation-without-heft.m2`.
+Worked examples:
 `examples/07-affine-base-flip.m2`, `examples/08-three-step-program.m2`,
-`examples/09-three-step-flip.m2`.
+`examples/09-three-step-flip.m2`, `examples/10-nontoric-flips.m2`,
+`examples/11-flip-then-divisorial.m2`.
 
 ## WeilDivisors' graded canonical divisor, where its degree read fails
 
@@ -319,6 +582,15 @@ make test-upstreams
 
 The integration-layer suite is `make test-core`; `make test` runs it together
 with both upstream suites.
+
+Since 2026-12-20 the `Tests` workflow runs both in CI on every push, to any
+branch, and builds the manual and the worked examples as well.  CI does not pin
+Macaulay2: it installs what the Ubuntu PPA ships, which was 1.26.06 until
+November 2026 and is 1.26.11 at that date.  On 1.26.11 the upstream suites,
+the sixteen files `make test-core` then had, the manual, and the nine worked
+examples of that date pass, with the same `OK` lines as on 1.26.06.  The example transcripts differ
+in two lines, and only in how a ring is displayed: 1.26.11 prints a two-element
+range of indexed variables as `z_1, z_2` where 1.26.06 printed `z_1..z_2`.
 
 The assumptions and justification for automatic contraction-smallness
 classification are recorded in [SMALLNESS-CRITERION.md](SMALLNESS-CRITERION.md).

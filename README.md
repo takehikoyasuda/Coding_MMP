@@ -10,6 +10,24 @@ the top-level MMP driver. The paper itself is available on arXiv
 repository. Numbered results are cited by their v3 numbering; earlier versions
 number some of them differently.
 
+### What implements the paper and what goes beyond it
+
+Part of this repository implements the paper.  Part of it goes beyond the
+paper and is experimental.
+
+| Worked examples | Input | Status |
+| --- | --- | --- |
+| 1 to 6 | `X` projective over a field | **The paper's setting.**  Computed by Algorithms 1 to 5 of the paper.  The examples themselves are not in the paper. |
+| 7 to 10 | `X` projective over an affine base | **Beyond the paper, experimental.**  The paper's algorithms, with some steps changed, in a setting the paper does not treat. |
+| 11 | the same, with a flip that is not the last step | **Beyond the paper, experimental.**  Uses one construction that is not in the paper and whose termination is not proved. |
+
+The experimental part follows the paper's algorithms in outline.  Some steps
+are changed or replaced, mainly to make the computations feasible.  Those
+changes were made by AI systems, and the author has not checked them.  They
+are checked by computation and have not been refereed.
+[docs/BEYOND-THE-PAPER.md](docs/BEYOND-THE-PAPER.md) lists every difference
+from the paper.
+
 ### 📖 Read the manuals
 
 | package | what it does |
@@ -27,16 +45,20 @@ build fails if any example stops working.
 
 **[Worked examples](https://takehikoyasuda.github.io/Coding_MMP/examples.html)**
 is the page to start from if the question is what has actually been computed
-rather than what each function does.  It walks through nine examples: the nef
+rather than what each function does.  It walks through eleven examples: the nef
 threshold and contraction of `P3`, a quintic threefold as a minimal model, the
 Segre threefold's fibre-type contraction, a Stein factorization whose finite
 part has degree two, the blow-up of a line and the two-step program
 `Bl_L(P3) -> P3 -> point`, a toric flip, a minimal model program that finds a
-flipping contraction by itself and flips it, a program three steps long, and a
-program three steps long that ends in a flip.  Each has a brief mathematical
-account and the Macaulay2 session that produces it.  The first six stay inside
+flipping contraction by itself and flips it, a program three steps long, a
+program three steps long that ends in a flip, flips and a divisorial
+contraction of threefolds that are not toric, and a program that goes on after
+a flip.  Each has a brief mathematical
+account and the Macaulay2 session that produces it.  The page is in two parts.
+Part I, the first six, stays inside
 the paper's setting, with monograded varieties and bigraded rings only as
-graphs of morphisms; the last three keep the single grading and drop
+graphs of morphisms.  Part II, the last five, goes beyond the paper and is
+experimental: it keeps the single grading and drops
 `R_0 = k`, so that `X` is projective over an affine base, which is where the
 standard three-fold flips live and where a program can run for more than one
 birational step.  The sources are in [`examples/`](examples/README.md).
@@ -55,7 +77,9 @@ For an existing checkout:
 git submodule update --init --recursive
 ```
 
-The current development environment uses Macaulay2 1.26.06.
+Development is on Macaulay2 1.26.06.  CI installs whatever the Macaulay2
+Ubuntu PPA currently ships -- 1.26.11 as of 2026-12-20 -- and the regression
+suites, the manual, and the worked examples all pass there too.
 
 ## Repository layout
 
@@ -68,23 +92,24 @@ The current development environment uses Macaulay2 1.26.06.
 | `docs/IMPLEMENTATION-STATUS.md` | trusted scope, known failures, and paper-to-code map |
 | `docs/ROADMAP.md` | implementation order for the full MMP |
 | `docs/PAPER-SYNC.md` | what the paper's revision changed, what has been followed, and what is outstanding |
+| [`docs/BEYOND-THE-PAPER.md`](docs/BEYOND-THE-PAPER.md) | which parts implement the paper, which go beyond it, and every difference from the paper |
 | `scripts/test-upstreams.sh` | reproducible baseline test runner |
 | [`examples/`](examples/README.md) | the worked-examples page: example sources, captured Macaulay2 transcripts, and the page builder |
 | [`research-log/`](research-log/README.md) | archived cost measurements, root-cause investigations, and negative results from performance work; not required reading to use the package |
 
 ## Stein graph status
 
-The Stein development branch now implements the graph construction in the
-paper as the kernel of
+`SteinFactorization` implements the graph construction in the paper as the
+kernel of
 
 ```text
 B tensor C^[k]  -->  R_gamma.
 ```
 
 The output ring contains the source and Stein coordinates, but not the original
-target coordinates. New dimension regressions detect the extra scaling
-parameter produced by the old construction. See `docs/IMPLEMENTATION-STATUS.md`
-for the verification scope and remaining review items.
+target coordinates. Dimension regressions detect the extra scaling parameter
+that an earlier construction produced. See `docs/IMPLEMENTATION-STATUS.md` for
+the verification scope and remaining review items.
 
 ## MMP integration package
 
@@ -184,7 +209,8 @@ inputs, and outputs, with runnable examples for the top-level API. It also has
 one topic page rather than a function page, *the relative setting over an
 affine base*, which explains how to present `X = Proj R` as projective over the
 affine `Spec R_0` — the setting where the standard three-fold flips live and
-where a program can run for several birational steps — what the contraction
+where a program can run for several birational steps, which goes beyond the
+paper and is experimental — what the contraction
 results then report, and the four things worth knowing before presenting an
 input that way. Build and browse it with
 
@@ -229,7 +255,10 @@ otherwise become browsable online.
 
 Regression tests in `tests/` are run with `make test-core`; a separate slow
 capstone test (a two-step MMP computed end to end, `~15` minutes of cpu time)
-is run on demand with `make test-slow`.
+is run on demand with `make test-slow`.  The `Tests` workflow runs
+`make test-core` and `make test-upstreams` on every push, to any branch, and
+builds the manual and the worked examples without publishing them; only a
+push to `main` redeploys the site.  The slow test is not run in CI.
 
 ## Use of AI
 
@@ -237,8 +266,14 @@ The integration-layer code, tests, and documentation in this repository were
 written essentially by an AI system (Claude), with edits by the author.
 ChatGPT was also used during development, mainly for design and algorithm
 discussion.  The author has read the AI-written material and believes it to be
-correct, but has not checked every detail.  The underlying algorithms are the ones in the paper
-above, and each one added here is checked against the regression suite in
+correct, but has not checked every detail.  For an input in the paper's
+setting the underlying algorithms are the ones in the paper above.  The parts
+that go beyond the paper -- the relative setting over an affine base and the
+multigraded entry points -- are experimental: there the algorithms follow the
+paper's in outline, with changes that were made by AI systems and that the
+author has not checked;
+[docs/BEYOND-THE-PAPER.md](docs/BEYOND-THE-PAPER.md) says what differs.
+Everything added here is checked against the regression suite in
 `tests/`, so large errors are unlikely, but this is a research prototype, not
 verified software.
 

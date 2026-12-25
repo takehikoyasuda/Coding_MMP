@@ -16,14 +16,14 @@ needsPackage("WeilDivisors");
 -- it is the first program here that is more than one step long and contains
 -- one.
 --
--- Why the flip has to come last.  Over an affine base the flipping contraction
--- the code can carry out is the structure morphism X -> Spec R_0, and that is
--- the contraction at the threshold only when the relative Picard rank is one.
--- A flip onto an intermediate target would ask Algorithm 4 for the relative
--- canonical model of a base that is itself a Proj over Spec R_0, whose Rees
--- construction has variables of degree zero in the fibre grading and so no heft
--- vector.  A program with a flip in it therefore has to spend its Picard rank
--- on divisorial steps first, and flip at the end.
+-- Why the flip comes last here.  When this program was built, the only
+-- flipping contraction the code could carry out over an affine base was the
+-- structure morphism X -> Spec R_0, and that is the contraction at the
+-- threshold only when the relative Picard rank is one.  So a program with a
+-- flip in it had to spend its Picard rank on divisorial steps first, and flip
+-- at the end.  That restriction is gone -- a flip onto an intermediate target
+-- is tests/flip-then-divisorial-mmp.m2 -- and this program stays as it is: the
+-- flip of a threefold that two earlier steps produced.
 --
 -- The base is example 7's.  In N = Z^3 let
 --

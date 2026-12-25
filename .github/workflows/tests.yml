@@ -1,0 +1,103 @@
+# Run the regression suites, and build the manual and the worked examples
+# without publishing them.
+#
+# This runs on every branch.  The Manual workflow runs only on main, and what
+# it builds goes straight to the published site, so before this workflow
+# existed nothing was checked until it was already on main -- and the
+# regression suites in tests/ were not run by any workflow at all.
+#
+# It is also where a new Macaulay2 release is met.  The setup action installs
+# whatever the PPA serves, so the version can change between two runs of the
+# same commit; each job prints the version it ran.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch supersedes the run in progress.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Integration-layer regressions
+    # A pull request from a branch of this repository was already run by the
+    # push that created or updated it; only a fork's has not been.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-macaulay2
+      # -k: every test is its own make target, so one failure does not hide the
+      # ones after it.  On a new Macaulay2 release that is the difference
+      # between learning about one breakage per push and learning about all of
+      # them.
+      - name: make test-core
+        run: make -k test-core
+
+  upstreams:
+    name: SteinFactorization and FlipComputation suites
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-macaulay2
+      # Standard input is closed on purpose: Macaulay2 given a script file
+      # drops into its prompt afterwards and waits there for end of file.
+      - name: make test-upstreams
+        run: make test-upstreams < /dev/null
+
+  site:
+    name: Manual and worked examples, not published
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-macaulay2
+      # The same four steps the Manual workflow's build job runs, in the same
+      # order, stopping short of the upload.  make docs fails on a documented
+      # example that no longer works, and build-page.py on a worked example
+      # whose transcript contains a Macaulay2 error.
+      - name: Build the manual
+        run: make docs
+      - name: Run the worked examples
+        run: examples/run.sh
+      - name: Build the worked-examples page
+        run: examples/build-page.py examples.html
+      - name: Make the pages self-contained
+        run: |
+          .github/make-site.sh \
+            doc-build/share/doc/Macaulay2/MMPComputation/html \
+            site MMPComputation \
+            "https://github.com/${{ github.repository }}" \
+            examples.html
+      - name: Check the site tars cleanly
+        run: |
+          find site ! -type f ! -type d -print
+          tar --dereference --hard-dereference -cf /dev/null -C site .
+          du -sh site
+      # The transcripts and timings as this Macaulay2 produced them, so that a
+      # difference from the committed ones can be read without rerunning.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: worked-example-transcripts
+          path: |
+            examples/*.out
+            examples/*.time
+          if-no-files-found: ignore

@@ -88,8 +88,9 @@ point.  Giving some ambient variables degree zero puts their coordinates in
 standard three-fold flips live without being compactified first, and it removes
 both of the walls the compact search ran into: no compactification has to be
 found, and no Segre flattening is needed to raise the dimension.
-`references/AlgoMMP/RELATIVE-SETTING-AUDIT.md` audits what the paper's
-statements need there; this milestone is what the code needs.
+`RELATIVE-SETTING-AUDIT.md`, a working note kept with the paper's sources and
+not public, audits what the paper's statements need there; this milestone is
+what the code needs.
 
 1. **Implemented:** decide canonical nefness over an affine base.  A
    degree-zero variable is a coordinate on the base, not a malformed input:
@@ -103,10 +104,11 @@ statements need there; this milestone is what the code needs.
    inside `V(B)` that are not on `X` but do change the graded module and every
    section count taken from it (section 9.1 of the audit).
 4. **Implemented:** the Cartier test, the canonical index, and the
-   canonical-ideal seed over an affine base.  `isCartier`'s graded branch
-   saturates against the homogeneous maximal ideal, which there contains the
-   base coordinates and discards the point over the origin of `Spec R_0`; the
-   seed embeds `omega_R`, which is the unnormalized divisor's module.
+   canonical-ideal seed over an affine base.  The Cartier test is exact when
+   the fibre variables have degree one and over-reports on a weighted
+   presentation (an earlier account here, which blamed the ideal `isCartier`
+   saturates against, was wrong); the seed embeds `omega_R`, which is the
+   unnormalized divisor's module.
 5. **Implemented:** smallness of the structure morphism, from the relative
    differentials of `Spec R` over `Spec R_0`, and the relative canonical model
    over an affine base, re-graded from FlipComputation's Rees presentation into
@@ -138,12 +140,63 @@ statements need there; this milestone is what the code needs.
    minors of a 13 by 49 Jacobian.  `R1` cannot simply be dropped either:
    birationality only makes the codimension-one points of the image have finite
    fibres, which does not stop the image from being singular there.  This is
-   what keeps the two-step program that contains a *flip*
+   what keeps that input's two-step program that contains a *flip*
    (`X --divisorial--> Y --flip--> Z` on the same toric circuit) out of reach,
    while the two-step program in the worked example, whose target is
    `A^2 x P^1` and so needs no work to normalize, runs in eighteen seconds.
+   Programs with a flip in them were reached on other inputs: three steps
+   ending in a flip (`examples/09-three-step-flip.m2`), and item 11.
 9. **Not implemented:** an exact Cartier test for weighted gradings.  On a
    weighted presentation `Spec R - V(B)` is not a torsor over `X`, so a divisor
    can be locally free on the punctured cone without being invertible on `X`,
    and the test over-reports.  A Veronese presentation avoids it; see
    `examples/07-affine-base-flip.m2`.
+10. **Checked on inputs that are not toric, with one fix.**  Every regression
+    of items 1 to 9 runs on a toric variety.  The same driver carries out a
+    family of flips that are `G_m`-quotients of a hypersurface in `A^5` --
+    weights `(1,1,-1,-b,0)` and `x1*y1 = x2^b*y2 + t^k`, whose flipping side has
+    a `cA/b` point that for `k >= 2` is not a quotient singularity -- and the
+    divisorial contraction of the quadric cone over `xy = z^2 + w^3`, with each
+    output certified against a model built independently
+    (`tests/nontoric-relative-mmp.m2`, `examples/10-nontoric-flips.m2`).  The
+    one change they needed: the relative canonical model could come back with a
+    redundant degree-one generator, since `trim` is not minimal over the
+    ungraded coordinate ring of the base, and that generator is now dropped.
+11. **Implemented:** a flip that is not the last step.  Until this item a
+    flipping contraction could only be the structure morphism
+    `X -> Spec R_0`, so a flip ended the program.  When the relative Picard
+    rank is two or more at the flip, the contraction goes onto an intermediate
+    target `T = Proj W` that is not Q-Gorenstein, and Algorithm 4 has to be
+    run over `T`.  It is: the canonical blow-up ideal is blown up over the
+    cone `Spec W` and tested there with FlipComputation's two tests, against
+    the product irrelevant ideal, and the model is handed on as `Proj` of the
+    `R_0`-algebra one graded piece of the ideal generates, with a certificate
+    when the smallest slope is used and a normality test of the ring.  The
+    Q-Gorenstein test is interleaved with the blow-up, two multiples ahead,
+    instead of being run to index twelve first, which on a target that is not
+    Q-Gorenstein cost five minutes and decided nothing.  The example is over
+    the ordinary double point: `X` of relative Picard rank two with a
+    `1/2(1,1,1)` point flips, a divisorial contraction follows, and the
+    program stops on a small resolution of the node; with a second
+    polarization it takes the other flip and stops on the other small
+    resolution (`tests/flip-then-divisorial-mmp.m2`,
+    `examples/11-flip-then-divisorial.m2`).  It also brought out an error in
+    the smallness test onto an intermediate target, where section
+    representatives with a common factor made a small contraction look
+    divisorial; the test now works chart by chart.  A separate review pass
+    then found a second error, in that repair: a chart taken from
+    representatives of degree zero reported the whole of `X`, and only the
+    order of Macaulay2's generators had kept it out of sight on the example.
+    Such a chart is now replaced by charts of degree one.  Open: a second
+    example.  The one candidate tried in which a second flip follows the first
+    did not get through its first contraction in thirty minutes.
+12. **Worked around; not being reported upstream:** Macaulay2's `saturate` in a
+    polynomial ring without a heft vector, which is what the ambient ring of
+    every input of this milestone is.  For a homogeneous ideal and a
+    homogeneous element of nonzero degree it can return an ideal that is not
+    saturated; `docs/IMPLEMENTATION-STATUS.md` has the mechanism and what was
+    measured.  No recorded result depended on it.  The package installs a
+    strategy that answers those calls by iterated quotients
+    (`tests/saturation-without-heft.m2`).  A report to Macaulay2 was the open
+    item here and is not going to be made (decided 2026-12-25), so nothing is
+    open and the strategy stays in the package.

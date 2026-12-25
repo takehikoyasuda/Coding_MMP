@@ -1,0 +1,393 @@
+i1 : needsPackage("MMPComputation", FileName => "MMPComputation.m2")
+
+o1 = MMPComputation
+
+o1 : Package
+
+i2 : monomials4 = QQ[x,y,z,t]
+
+o2 = monomials4
+
+o2 : PolynomialRing
+
+i3 : baseGenerators = {y, y^2*z, x, x*y*z}
+
+          2
+o3 = {y, y z, x, x*y*z}
+
+o3 : List
+
+i4 : relativeModel = (fibreGenerators, letter) -> (
+         n := #fibreGenerators;
+         S := QQ[p_1 .. p_4, (getSymbol letter)_1 .. (getSymbol letter)_n,
+             Degrees => join(toList(4:0), toList(n:1))];
+         S/ker map(monomials4, S, baseGenerators | fibreGenerators))
+
+o4 = relativeModel
+
+o4 : FunctionClosure
+
+i5 : X = relativeModel({t, z*t, x^2*z^2*t, x^4*z^3*t}, "q")
+
+o5 = X
+
+o5 : QuotientRing
+
+i6 : ideal X
+
+             2                       2                           2    
+o6 = ideal (q  - q q , p p  - p p , p q  - p q , p p q  - p q , p q  -
+             3    2 4   2 3    1 4   4 3    2 4   3 4 3    1 4   4 2  
+     ---------------------------------------------------------------------
+                                          2            2      2     2    
+     p q , p p q  - p q , p p q  - p q , p q  - p q , p q  - p q , p q q 
+      2 3   3 4 2    1 3   1 3 2    4 1   1 2    2 1   4 1    1 3   3 2 3
+     ---------------------------------------------------------------------
+              2 2
+     - q q , p q  - q q )
+        1 4   3 2    1 3
+
+o6 : Ideal of QQ[p ..q ]
+                  1   4
+
+i7 : dim X - 1
+
+o7 = 3
+
+i8 : singularPoints = R -> saturate(ideal singularLocus R,
+         ideal select(gens ambient R, v -> (degree v)#0 > 0))
+
+o8 = singularPoints
+
+o8 : FunctionClosure
+
+i9 : radical singularPoints X
+
+o9 = ideal (q , q , q , p , p , p , p )
+             4   3   1   4   3   2   1
+
+o9 : Ideal of QQ[p ..q ]
+                  1   4
+
+i10 : (canonicalIndexData X)#"index"
+
+o10 = 2
+
+i11 : (canonicalNefData(X, 2))#"nef"
+
+o11 = false
+
+i12 : mmp = threefoldMMPData(X, 2);
+
+i13 : mmp#"terminationType"
+
+o13 = minimal model
+
+i14 : mmp#"numberOfSteps"
+
+o14 = 2
+
+i15 : apply(mmp#"steps", r -> r#"stepType")
+
+o15 = {flipping, divisorial}
+
+o15 : List
+
+i16 : apply(mmp#"steps", r -> r#"contractionIsSmall")
+
+o16 = {true, false}
+
+o16 : List
+
+i17 : apply(mmp#"steps", r -> (r#"relativeModelData")#"isIdentity")
+
+o17 = {false, true}
+
+o17 : List
+
+i18 : flipStep = mmp#"steps"#0;
+
+i19 : flipContraction = flipStep#"contractionData";
+
+i20 : flipContraction#"threshold"
+
+      1
+o20 = -
+      2
+
+o20 : QQ
+
+i21 : flipContraction#"contractionType"
+
+o21 = birational
+
+i22 : flipContraction#"steinFactorizationType"
+
+o22 = trivial: birational onto a normal image over the affine base
+
+i23 : flipStep#"contractionIsStructureMorphism"
+
+o23 = false
+
+i24 : (flipStep#"contractionSmallnessData")#"exceptionalDimension"
+
+o24 = 1
+
+i25 : T = flipContraction#"relativeTargetRing";
+
+i26 : flatten degrees T
+
+o26 = {0, 0, 0, 0, 1, 1, 1}
+
+o26 : List
+
+i27 : sameOverBase = (A, B) -> (
+          ambA := ambient A; ambB := ambient B;
+          byDegree := amb -> (
+              vs := flatten entries vars amb;
+              {select(vs, v -> (degree v)#0 == 1), select(vs, v -> (degree v)#0 == 0)});
+          src := byDegree ambA; tgt := byDegree ambB;
+          #(src#0) == #(tgt#0) and #(src#1) == #(tgt#1) and any(permutations tgt#0,
+              relabelled -> (
+                  images := new MutableList from toList(numgens ambA : null);
+                  scan(#(src#0), i -> images#(index (src#0)#i) = relabelled#i);
+                  scan(#(src#1), i -> images#(index (src#1)#i) = (tgt#1)#i);
+                  (map(ambB, ambA, toList images))(ideal A) == ideal B)))
+
+o27 = sameOverBase
+
+o27 : FunctionClosure
+
+i28 : groundTruthT = relativeModel({t, x^2*z*t, x^4*z^2*t}, "w")
+
+o28 = groundTruthT
+
+o28 : QuotientRing
+
+i29 : ideal groundTruthT
+
+              2                       2                           2
+o29 = ideal (w  - w w , p p  - p p , p w  - p w , p p w  - p w , p w  -
+              2    1 3   2 3    1 4   4 2    2 3   3 4 2    1 3   4 1  
+      --------------------------------------------------------------------
+      p w , p p w  - p w )
+       2 2   3 4 1    1 2
+
+o29 : Ideal of QQ[p ..p , w ..w ]
+                   1   4   1   3
+
+i30 : sameOverBase(T, groundTruthT)
+
+o30 = true
+
+i31 : (canonicalIndexData(T, CanonicalIndexSearchLimit => 3))#"conclusive"
+
+o31 = false
+
+i32 : flipModel = flipStep#"relativeModelData";
+
+i33 : flipModel#"relativeModelType"
+
+o33 = computed
+
+i34 : flipModel#"relativeModelMultiplier"
+
+o34 = 1
+
+i35 : flipModel#"canonicalBlowupIdeal"
+
+o35 = ideal (mmpRelativeTargetVariable , mmpRelativeTargetVariable , p )
+                                      2                           1   4
+
+o35 : Ideal of T
+
+i36 : flipModel#"nonInvertibleLocus"
+
+o36 = ideal (mmpRelativeTargetVariable , mmpRelativeTargetVariable , p ,
+                                      2                           1   4 
+      --------------------------------------------------------------------
+      p , p , p )
+       3   2   1
+
+o36 : Ideal of T
+
+i37 : flipModel#"relativeModelSections"
+
+o37 = {mmpRelativeTargetVariable , mmpRelativeTargetVariable ,
+                                2                           1 
+      --------------------------------------------------------------------
+      p mmpRelativeTargetVariable }
+       4                         3
+
+o37 : List
+
+i38 : flipModel#"relativeModelDiagonalCertificate"
+
+o38 = the diagonal sections recover the coordinates of the target
+
+i39 : (flipStep#"inverseRelativeModelData")#"baseLocusCertified"
+
+o39 = true
+
+i40 : flipped = flipStep#"nextRing";
+
+i41 : flatten degrees flipped
+
+o41 = {0, 0, 0, 0, 1, 1, 1}
+
+o41 : List
+
+i42 : (canonicalIndexData flipped)#"index"
+
+o42 = 1
+
+i43 : singularPoints flipped == 1
+
+o43 = true
+
+i44 : groundTruthFlip = relativeModel({y*t, x*t, x^3*z*t}, "f")
+
+o44 = groundTruthFlip
+
+o44 : QuotientRing
+
+i45 : ideal groundTruthFlip
+
+                                                       2          2    
+o45 = ideal (p f  - p f , p f  - p f , p p  - p p , p f  - f f , p f  -
+              4 1    2 2   3 1    1 2   2 3    1 4   4 2    1 3   4 2  
+      --------------------------------------------------------------------
+                              3    2
+      p f , p p f  - p f , p f  - f f )
+       2 3   3 4 2    1 3   2 2    1 3
+
+o45 : Ideal of QQ[p ..p , f ..f ]
+                   1   4   1   3
+
+i46 : sameOverBase(flipped, groundTruthFlip)
+
+o46 = true
+
+i47 : secondStep = mmp#"steps"#1;
+
+i48 : (secondStep#"contractionData")#"threshold"
+
+o48 = 1
+
+o48 : QQ
+
+i49 : (secondStep#"contractionSmallnessData")#"exceptionalDimension"
+
+o49 = 2
+
+i50 : finalRing = mmp#"finalRing";
+
+i51 : flatten degrees finalRing
+
+o51 = {0, 0, 0, 0, 1, 1, 1}
+
+o51 : List
+
+i52 : (canonicalIndexData finalRing)#"index"
+
+o52 = 1
+
+i53 : (canonicalNefData(finalRing, 1))#"nef"
+
+o53 = true
+
+i54 : (mmp#"finalNefData")#"witnessType"
+
+o54 = base-point-free pluricanonical divisor
+
+i55 : singularPoints finalRing == 1
+
+o55 = true
+
+i56 : smallResolution = relativeModel({y^2*t, x*y*t, x^2*t}, "m")
+
+o56 = smallResolution
+
+o56 : QuotientRing
+
+i57 : ideal smallResolution
+
+              2
+o57 = ideal (m  - m m , p m  - p m , p m  - p m , p m  - p m , p m  -
+              2    1 3   4 2    2 3   3 2    1 3   4 1    2 2   3 1  
+      --------------------------------------------------------------------
+      p m , p p  - p p )
+       1 2   2 3    1 4
+
+o57 : Ideal of QQ[p ..p , m ..m ]
+                   1   4   1   3
+
+i58 : otherSmallResolution = relativeModel({y^2*t, y^3*z*t, y^4*z^2*t}, "m")
+
+o58 = otherSmallResolution
+
+o58 : QuotientRing
+
+i59 : ideal otherSmallResolution
+
+              2
+o59 = ideal (m  - m m , p m  - p m , p m  - p m , p m  - p m , p m  -
+              2    1 3   4 2    3 3   2 2    1 3   4 1    3 2   2 1  
+      --------------------------------------------------------------------
+      p m , p p  - p p )
+       1 2   2 3    1 4
+
+o59 : Ideal of QQ[p ..p , m ..m ]
+                   1   4   1   3
+
+i60 : sameOverBase(finalRing, smallResolution)
+
+o60 = true
+
+i61 : sameOverBase(finalRing, otherSmallResolution)
+
+o61 = false
+
+i62 : mirrorX = relativeModel({t, z*t, z^2*t, x^2*z^3*t}, "q")
+
+o62 = mirrorX
+
+o62 : QuotientRing
+
+i63 : mirrorMMP = threefoldMMPData(mirrorX, 2);
+
+i64 : mirrorMMP#"terminationType"
+
+o64 = minimal model
+
+i65 : apply(mirrorMMP#"steps", r -> r#"stepType")
+
+o65 = {flipping, divisorial}
+
+o65 : List
+
+i66 : (mirrorMMP#"steps"#0#"contractionData")#"threshold"
+
+      1
+o66 = -
+      2
+
+o66 : QQ
+
+i67 : mirrorT = (mirrorMMP#"steps"#0#"contractionData")#"relativeTargetRing";
+
+i68 : (mirrorMMP#"steps"#0#"relativeModelData")#"canonicalBlowupIdeal"
+
+o68 = ideal (mmpRelativeTargetVariable , mmpRelativeTargetVariable , p )
+                                      3                           2   1
+
+o68 : Ideal of mirrorT
+
+i69 : sameOverBase(mirrorMMP#"finalRing", otherSmallResolution)
+
+o69 = true
+
+i70 : sameOverBase(mirrorMMP#"finalRing", smallResolution)
+
+o70 = false
+

@@ -214,9 +214,10 @@ helps, since the search enumerates `m = 1, 2, 3, ...` and will reach a
 sufficiently divisible one. `relativeCanonicalModelFromBaseData`'s comment and
 its user-visible `warning` string carried the same misreading and now say this.
 
-### 2. Repository visibility
+### 2. Repository visibility -- resolved
 
-`SteinFactorizationM2` is public. `Coding_MMP` and `flip-computation` are
-still private and are to be made public when the revision appears on arXiv.
-Both have been checked for secrets and local absolute paths, and their
+All three repositories are public (checked 2026-12-20), which is what Remark
+6.12 of the paper, giving their URLs, needs. `Coding_MMP` and
+`flip-computation` were still private when this file was written; before they
+were opened both were checked for secrets and local absolute paths, and their
 histories rewritten where such paths appeared.
