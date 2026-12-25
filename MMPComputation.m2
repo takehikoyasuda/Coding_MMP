@@ -4880,10 +4880,12 @@ Node
       paper.  Two things go beyond the paper and are experimental: an input
       that is projective over an affine base
       (@TO "the relative setting over an affine base"@), and the multigraded
-      entry points at the end of the list below.  In those the mathematics,
-      and not only the code, was worked out with AI systems.  It is checked by
-      computation, it has not been refereed, and the author has not verified
-      it in detail.  Every difference from the paper is listed in
+      entry points at the end of the list below.  There the code follows the
+      paper's algorithms in outline, with some steps changed or replaced,
+      mainly to make the computations feasible.  Those changes were made by
+      AI systems, and the author has not checked them.  They are checked by
+      computation and have not been refereed.  Every difference from the
+      paper is listed in
       @HREF {"https://github.com/takehikoyasuda/Coding_MMP/blob/main/docs/BEYOND-THE-PAPER.md", "docs/BEYOND-THE-PAPER.md"}@.
 
       For a first computation, load the package, define the homogeneous
@@ -6546,8 +6548,9 @@ Node
   Description
     Text
       {\bf Beyond the paper; experimental.}  The paper treats $X$ projective
-      over a field.  What this page describes is not an implementation of the
-      paper.  Three things differ throughout.  The Stein factorization of the
+      over a field.  What this page describes follows the paper's algorithms
+      in outline, in a setting the paper does not treat, and three things
+      differ throughout.  The Stein factorization of the
       paper (Algorithm 2) is not run: the target of a contraction is either
       the base, or $\operatorname{Proj}$ of the algebra that the sections
       generate, accepted with a certificate.  The nefness test of the paper
@@ -6555,9 +6558,9 @@ Node
       prove it.  And the steps come back as graded rings, not as graph
       morphisms.  The last example on this page, a flip onto an intermediate
       target, also uses a construction that is not in the paper and whose
-      termination is not proved.  The mathematics of all this was worked out
-      with AI systems; it is checked by computation, it has not been refereed,
-      and the author has not verified it in detail.  Every difference from the
+      termination is not proved.  These changes were made by AI systems, and
+      the author has not checked them.  They are checked by computation and
+      have not been refereed.  Every difference from the
       paper is listed in
       @HREF {"https://github.com/takehikoyasuda/Coding_MMP/blob/main/docs/BEYOND-THE-PAPER.md", "docs/BEYOND-THE-PAPER.md"}@.
 

@@ -18,12 +18,13 @@ paper and is experimental.
 | Worked examples | Input | Status |
 | --- | --- | --- |
 | 1 to 6 | `X` projective over a field | **The paper's setting.**  Computed by Algorithms 1 to 5 of the paper.  The examples themselves are not in the paper. |
-| 7 to 10 | `X` projective over an affine base | **Beyond the paper, experimental.**  The paper's algorithms carried over to a setting the paper does not treat. |
+| 7 to 10 | `X` projective over an affine base | **Beyond the paper, experimental.**  The paper's algorithms, with some steps changed, in a setting the paper does not treat. |
 | 11 | the same, with a flip that is not the last step | **Beyond the paper, experimental.**  Uses one construction that is not in the paper and whose termination is not proved. |
 
-In the experimental part the mathematics, and not only the code, was worked
-out with AI systems.  It is checked by computation, it has not been refereed,
-and the author has not verified it in detail.
+The experimental part follows the paper's algorithms in outline.  Some steps
+are changed or replaced, mainly to make the computations feasible.  Those
+changes were made by AI systems, and the author has not checked them.  They
+are checked by computation and have not been refereed.
 [docs/BEYOND-THE-PAPER.md](docs/BEYOND-THE-PAPER.md) lists every difference
 from the paper.
 
@@ -268,8 +269,9 @@ discussion.  The author has read the AI-written material and believes it to be
 correct, but has not checked every detail.  For an input in the paper's
 setting the underlying algorithms are the ones in the paper above.  The parts
 that go beyond the paper -- the relative setting over an affine base and the
-multigraded entry points -- are experimental: there the mathematics too was
-worked out with AI systems, and the author has not verified it in detail;
+multigraded entry points -- are experimental: there the algorithms follow the
+paper's in outline, with changes that were made by AI systems and that the
+author has not checked;
 [docs/BEYOND-THE-PAPER.md](docs/BEYOND-THE-PAPER.md) says what differs.
 Everything added here is checked against the regression suite in
 `tests/`, so large errors are unlikely, but this is a research prototype, not

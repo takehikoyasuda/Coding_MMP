@@ -21,20 +21,22 @@ does something the paper does not say.
 
 All the code in this repository was written by AI systems, including the part
 that implements the paper; see "Use of AI" in the [README](../README.md).  The
-difference between the two parts is where the mathematics comes from.
+difference between the two parts is whether the algorithm is the paper's.
 
 - **The paper's setting.**  What is computed, and why it is the right thing
   to compute, is in the paper.  The code is an implementation of it.  The
   worked examples themselves are not in the paper, which has none.
-- **Beyond the paper.**  The mathematics was also worked out with AI systems,
-  at the author's direction.  The arguments are written in the comments of
-  `MMPComputation.m2` and in
+- **Beyond the paper.**  The code still follows the paper's algorithms in
+  outline.  The input is allowed to be projective over an affine base, which
+  is what makes flips feasible to compute, and some steps of the algorithms
+  were changed or replaced for that; sections 2 and 3 list them.  Those
+  changes were made by AI systems, and the author has not checked them.  The
+  reasons for them are written in the comments of `MMPComputation.m2` and in
   [IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md).  They are checked by
   computation: the regression tests compare the models the driver returns
   with ones built independently, and separate scripts and review passes
   compared the new tests with chart-by-chart computations.  They are not in
-  the paper, they have not been refereed, and the author has not verified
-  them in detail.
+  the paper and have not been refereed.
 
 A result marked experimental can still be checked on its own terms.  The
 worked examples beyond the paper compare their outputs with varieties that

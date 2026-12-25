@@ -48,12 +48,12 @@ flipping contraction is not the structure morphism but a morphism onto a
 target that is itself projective over the base, and a divisorial contraction
 follows the flip.
 
-Examples 7 to 11 are not an implementation of the paper.  The paper does not
-treat the relative setting; in these examples the contraction's target is not
+Examples 7 to 11 follow the paper's algorithms in outline, with changes.  The
+paper does not treat the relative setting; in these examples the contraction's target is not
 computed by the paper's Stein factorization, and Example 11 hands its flip on
 by a construction that is not in the paper and whose termination is not
-proved.  The mathematics of this part was worked out with AI systems and is
-checked by computation, not by a referee, and not in detail by the author.
+proved.  These changes were made by AI systems, and the author has not
+checked them.  They are checked by computation and have not been refereed.
 See [`docs/BEYOND-THE-PAPER.md`](../docs/BEYOND-THE-PAPER.md).
 
 The package's

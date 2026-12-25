@@ -153,10 +153,11 @@ paper is <a href="https://arxiv.org/abs/2603.13703">arXiv:2603.13703</a>.</p>
       The algorithms and their proofs are in the paper, and the code
       implements them.  The examples themselves are not in the paper.</td></tr>
   <tr><td class="beyond"><a href="#part-beyond"><b>Part II.  Beyond the paper</b></a><br>experimental<br>Examples 7 to 11</td>
-      <td>$X$ is projective over an affine base.  The paper does not treat
-      this.  The mathematics was worked out with AI systems and is checked by
-      computation; it has not been refereed, and the author has not verified
-      it in detail.</td></tr>
+      <td>$X$ is projective over an affine base, which the paper does not
+      treat.  The code follows the paper's algorithms in outline, with some
+      steps changed or replaced, mainly to make the computations feasible.
+      Those changes were made by AI systems, and the author has not checked
+      them.  They are checked by computation and have not been refereed.</td></tr>
 </table>
 
 <p>Every example starts with a short explanation of the mathematics.  Then
@@ -449,17 +450,18 @@ step, this is a flipping step.</p>
 <h2 class="part beyond" id="part-beyond">Part II.  Beyond the paper &mdash; experimental</h2>
 
 <div class="beyond-note">
-<p><b>These examples are not an implementation of the paper.</b>  The paper
+<p><b>These examples go beyond what the paper covers.</b>  The paper
 treats a threefold $X$ that is projective over a field.  In Examples 7 to 11,
 $X$ is projective over an affine variety $\Spec R_0$: some of the variables of
 $R$ have degree zero.  The paper does not treat that setting.</p>
 
-<p>The mathematics of this part, and not only the code, was worked out with AI
-systems, at the author's direction.  The arguments are in the comments of the
-code and in <code>docs/</code>.  They are checked by computation: the examples
-below compare what they compute with varieties that are known in advance.
-They have not been refereed, and the author has not verified them in
-detail.</p>
+<p>The code still follows the paper's algorithms in outline.  The affine base
+is there to make the computations feasible, and some steps of the algorithms
+were changed or replaced to work over it.  Those changes were made by AI
+systems, and the author has not checked them.  The reasons for them are in the
+comments of the code and in <code>docs/</code>.  They are checked by
+computation: the examples below compare what they compute with varieties that
+are known in advance.  They have not been refereed.</p>
 </div>
 
 <p>Three things differ from the paper in every example of this part.</p>
